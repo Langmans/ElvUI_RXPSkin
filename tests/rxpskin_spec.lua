@@ -450,6 +450,20 @@ describe("RestedXP Guides", function()
         assert.equals(window, client.rxp.v2:GetGuideWindow())
     end)
 
+    it("leaves no shadow of the v1 window behind with v2 on", function()
+        -- RXPFrame stays shown under v2; only its parts are hidden.
+        local client = NewClient()
+        local holder = client.ns.RestedXP.shadowFrame
+        assert.is_true(holder:IsShown())
+        client.rxp.v2:DisableLegacyGuideWindow()
+        assert.is_false(holder:IsShown())
+        -- Back to v1: the step list shows again, and the shadow with it.
+        client.rxp.RXPFrame.BottomFrame:Show()
+        assert.is_true(holder:IsShown())
+        client = NewClient({ v2 = true })
+        assert.is_false(client.ns.RestedXP.shadowFrame:IsShown())
+    end)
+
     it("gives the v2 guide window ElvUI's art: no banner, the class icon, tinted buttons", function()
         -- With v2 on at login the window is there before the plugin loads.
         local client = NewClient({ v2 = true })

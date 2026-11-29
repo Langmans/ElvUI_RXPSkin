@@ -276,7 +276,9 @@ function NewClient(opts)
             if self.scripts.OnShow then self.scripts.OnShow(self) end
         end
         function f:Hide()
+            local was = self.shown
             self.shown = false
+            if was and self.scripts.OnHide then self.scripts.OnHide(self) end
         end
         function f:IsShown()
             return self.shown
@@ -932,6 +934,13 @@ function LoadRXPForClient(client, opts)
     ---UI\V2\Core.lua's GetGuideWindow: the v2 guide window, an RXPV2GuideWindow AceGUI widget made on
     ---first call. Its UpdateSubTheme puts RestedXP's own backdrops on the header, guide name and step
     ---list frame again, and its banner, logo and buttons' art.
+    ---UI\V2\Core.lua's DisableLegacyGuideWindow, run when v2 is on: the v1 window's parts hidden,
+    ---RXPFrame itself left shown (the v2 window follows its OnShow and OnHide).
+    function rxp.v2:DisableLegacyGuideWindow()
+        for _, key in ipairs({ "BottomFrame", "GuideName", "Footer", "CurrentStepFrame", "ScrollFrame" }) do
+            RXPFrame[key]:Hide()
+        end
+    end
     rxp.v2.state = {}
     function rxp.v2:GetGuideWindow()
         if self.state.guideWindow then return self.state.guideWindow end
@@ -1057,7 +1066,10 @@ function LoadRXPForClient(client, opts)
     -- RestedXP's OnInitialize, before any plugin: the saved theme (ours unknown yet), the window.
     rxp:UpdateTheme()
     -- With v2 on, its guide window is made at login, before the plugin loads.
-    if opts.v2 then rxp.v2:GetGuideWindow() end
+    if opts.v2 then
+        rxp.v2:DisableLegacyGuideWindow()
+        rxp.v2:GetGuideWindow()
+    end
     client.rxp = rxp
     return rxp
 end
