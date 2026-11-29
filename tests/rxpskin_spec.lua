@@ -282,7 +282,7 @@ describe("RestedXP Guides", function()
             assert.same(rgba(client.E.media.bordercolor), frame[key].borderColor)
         end
         -- RestedXP sets its backdrop again on the next render: ElvUI's comes back.
-        client.rxp.RenderFrame()
+        client.rxp:UpdateTheme()
         assert.equals(client.E.media.blankTex, frame.BottomFrame.backdrop.edgeFile)
         assert.same(client.rxp.themes.ElvUI.background, frame.BottomFrame.backdropColor)
         assert.is_true(frame.BottomFrame.ignoreUpdates)
@@ -305,7 +305,7 @@ describe("RestedXP Guides", function()
         local bar = client.rxp.RXPFrame.ScrollFrame.ScrollBar
         assert.equals("ScrollBar", bar.handled)
         local themed = bar.themed
-        client.rxp.RenderFrame()
+        client.rxp:UpdateTheme()
         assert.equals(themed, bar.themed)
     end)
 
@@ -397,18 +397,23 @@ describe("RestedXP Guides", function()
         assert.is_true(driver:IsShown())
     end)
 
-    it("skins the Active Targets frame and its title once RestedXP builds them", function()
+    it("skins the Active Targets window and its title once RestedXP builds them", function()
         local client = NewClient({ eltruism = true })
-        local f = client:RXPTargetFrame()
+        local f, window = client:RXPTargetFrame()
         assert.is_nil(f.template)
         client:Tick()
         assert.equals("Transparent", f.template)
-        assert.equals("Transparent", f.title.template)
-        assert.same(client.rxp.colors.background, f.backdropColor)
+        assert.equals("Transparent", window.title.template)
+        assert.same(rgba(client.E.media.backdropfadecolor), f.backdropColor)
         assert.is_table(f.shadow)
-        -- RestedXP renders it again: ElvUI's border stays.
-        f:SetBackdrop({ edgeFile = "rxp-borders" })
-        assert.equals(client.E.media.blankTex, f.backdrop.edgeFile)
+        -- RestedXP's own backdrop pieces are hidden, also after it draws the window again.
+        for _, part in ipairs({ f, window.title }) do
+            assert.is_false(part.rxpBackground:IsShown())
+            assert.is_false(part.rxpBorder:IsShown())
+        end
+        window:UpdateTheme()
+        assert.is_false(f.rxpBackground:IsShown())
+        assert.is_false(window.title.rxpShadow:IsShown())
     end)
 
     it("hides the banners behind the guide name and footer, unless told not to", function()
@@ -437,9 +442,9 @@ describe("RestedXP Guides", function()
         -- The warrior's cell, its round edge cropped.
         assert.same({ 0.02, 0.23, 0.02, 0.23 }, icon.coords)
         -- RestedXP sets its logo again on a render: it stays hidden.
-        client.rxp.RenderFrame()
+        client.rxp:UpdateTheme()
         guideName.icon:Show()
-        client.rxp.RenderFrame()
+        client.rxp:UpdateTheme()
         assert.is_false(guideName.icon:IsShown())
     end)
 
@@ -450,7 +455,7 @@ describe("RestedXP Guides", function()
         local value = client.E.media.rgbvaluecolor
         assert.is_true(texture.desaturated)
         assert.same({ value.r, value.g, value.b, 1 }, texture.color)
-        client.rxp.RenderFrame()
+        client.rxp:UpdateTheme()
         assert.is_true(texture.desaturated)
         assert.same({ value.r, value.g, value.b, 1 }, texture.color)
         cog.scripts.OnEnter(cog)
@@ -697,9 +702,9 @@ describe("the translucent style", function()
         -- Loreward colours its edit box: nothing comes back.
         box.edit:SetBackdropColor(1, 1, 1, 1)
         assert.equals("NoBackdrop", box.edit.template)
-        local targets = client:RXPTargetFrame()
+        local _, window = client:RXPTargetFrame()
         client:Tick()
-        assert.equals("NoBackdrop", targets.title.template)
+        assert.equals("NoBackdrop", window.title.template)
     end)
 
     it("leaves the windows you open (Loreward's Find and the like) in ElvUI's own skin", function()

@@ -21,3 +21,5 @@
 - The see-through styles only for what stays on screen; windows you open keep ElvUI's skin.
 - RestedXP's step list marks the current step and dims the finished ones.
 - Mob, NPC and item names coloured in guide text that doesn't tag them.
+- Works with RestedXP Guides v4.11.40, which renamed its theme functions and made Active Targets
+  a widget of its own.

@@ -145,10 +145,18 @@ ElvUI = nil
 ---@field CurrentStepFrame {framePool: RXPGuidesStepFrame[]}
 ---@field ScrollChild {framePool: RXPGuidesListRow[]}
 ---@field ScrollFrame {ScrollBar: Slider} the step list's UIPanelScrollFrameTemplate
----@field UpdateVisuals fun(self: RXPGuidesFrame)
+---@field UpdateSubTheme fun(self: RXPGuidesFrame) draws it in the theme; through its UpdateTheme
 ---@field UpdateScrollBar fun() puts the theme's art on the scroll bar
 
----RestedXP Guides' AceAddon object, the parts the plugin touches.
+---An RXPV2MiniFrame AceGUI widget (UI\V2\Core.lua), the Active Targets window: its frame, its
+---title tab, and UpdateSubTheme drawing RestedXP's own backdrop of textures on both.
+---@class RXPGuidesMiniFrame
+---@field frame Frame
+---@field title Frame
+---@field UpdateTheme fun(self: RXPGuidesMiniFrame, payload: table?)
+---@field UpdateSubTheme fun(self: RXPGuidesMiniFrame, payload: table?)
+
+---RestedXP Guides' AceAddon object (v4.11.40 on), the parts the plugin touches.
 ---@class RXPGuidesAddon
 ---@field settings {profile: {activeTheme: string}, ReplaceColors: fun(element: any): string?}
 ---@field guideTextColors table<string, string> the colours of its text tags, AARRGGBB by tag
@@ -156,10 +164,12 @@ ElvUI = nil
 ---@field themes table<string, RXPGuidesTheme> the v1 themes by name
 ---@field activeTheme? {textColor: number[]} the theme drawn with now
 ---@field GetGuideProgress fun(): number? the step the guide stands at; nil without a guide
----@field v2 {themes: table<string, RXPGuidesThemeV2>, IsGuideWindowEnabled: fun(self: table): boolean, ConvertThemes: fun(self: table)}
+---@field v2 {themes: table<string, RXPGuidesThemeV2>, IsEnabled: fun(self: table): boolean, ConvertThemes: fun(self: table)}
+---@field ui {v2: {SetFrameBackdropShown: fun(self: table, frame: table, shown: boolean)}}
+---@field targeting {activeTargetWindow: RXPGuidesMiniFrame?}
 ---@field RXPFrame RXPGuidesFrame
 ---@field RegisterTheme fun(self: RXPGuidesAddon, theme: RXPGuidesTheme)
----@field RenderFrame fun(themeUpdate: boolean?)
+---@field UpdateTheme fun(self: RXPGuidesAddon, skipMenu: boolean?, skipGuideReload: boolean?) reads the theme again, redraws
 ---@field SetStep fun(n: number)
 ---@field LoadGuide fun(self: RXPGuidesAddon, ...: any)
 

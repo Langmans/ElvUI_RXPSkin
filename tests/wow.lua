@@ -765,8 +765,9 @@ function NewClient(opts)
     return client
 end
 
----RestedXP Guides as far as the plugin reaches into it: its themes, LoadActiveTheme and
----RenderFrame, the v2 theme conversion, and the v1 window whose frames set RestedXP's backdrops.
+---RestedXP Guides (v4.11.40) as far as the plugin reaches into it: its themes, LoadActiveTheme
+---and UpdateTheme, the v2 theme conversion, the v1 window whose frames set RestedXP's backdrops,
+---and the Active Targets window, a v2 widget drawing its own backdrop.
 ---@param client table
 ---@param opts TestClientOptions
 ---@return table
@@ -792,7 +793,7 @@ function LoadRXPForClient(client, opts)
         borderColors = { common = { 0.2, 0.2, 0.4, 1 }, commonEdge = { 0.7, 0.7, 0.8, 1 } },
         edge = { edgeFile = "Interface/AddOns/RXPGuides/Textures/v2/rxp-borders-v2", edgeSize = 1 },
     }
-    function rxp.v2:IsGuideWindowEnabled()
+    function rxp.v2:IsEnabled()
         return rxp.settings.profile.enableV2Interface
     end
     ---Themes.lua: missing fields from RXP Blue, then the v2 copies when v2 is on.
@@ -801,7 +802,7 @@ function LoadRXPForClient(client, opts)
             if theme[k] == nil then theme[k] = v end
         end
         self.themes[theme.name] = theme
-        if self.v2:IsGuideWindowEnabled() then self.v2:ConvertThemes() end
+        if self.v2:IsEnabled() then self.v2:ConvertThemes() end
     end
     ---ConvertThemes: a v2 copy of each v1 theme, its edge file from the theme's bgTextures and every
     ---border in its highlight colour.
@@ -862,7 +863,12 @@ function LoadRXPForClient(client, opts)
     end
     rxp.RXPFrame = RXPFrame
     local edge = { bgFile = "Interface/BUTTONS/WHITE8X8", edgeFile = "rxp-borders", edgeSize = 8 }
-    function RXPFrame:UpdateVisuals()
+    ---UI\V2\Core.lua's updateTheme, which every themed frame has as UpdateTheme: its UpdateSubTheme.
+    local function updateTheme(this, payload)
+        this:UpdateSubTheme(payload or {})
+    end
+    RXPFrame.UpdateTheme = updateTheme
+    function RXPFrame:UpdateSubTheme()
         for _, key in ipairs({ "BottomFrame", "GuideName", "Footer" }) do
             local f = self[key]
             f:ClearBackdrop()
@@ -876,21 +882,44 @@ function LoadRXPForClient(client, opts)
         self.Footer.cog:SetNormalTexture(rxp.activeTheme.texturePath .. "rxp_cog-32")
         RXPFrame.UpdateScrollBar()
     end
-    ---Targeting.lua's CreateTargetFrame: the Active Targets frame and its title tab, built on first
-    ---use, each with RestedXP's border and the theme's background.
-    function client:RXPTargetFrame()
-        local f = Frame("Frame", "RXPTargetFrame", UIParent, "BackdropTemplate")
-        f.title = Frame("Frame", "RXPTargetFrame_title", f, "BackdropTemplate")
-        for _, part in ipairs({ f, f.title }) do
-            part:SetBackdrop(edge)
-            part:SetBackdropColor(unpack(rxp.colors.background))
+    ---UI\V2\Core.lua's ApplyFrameBackdrop and AddFrameShadow: RestedXP's own backdrop of a frame,
+    ---child frames of textures, made once and shown again; SetFrameBackdropShown hides them.
+    rxp.ui = { v2 = {} }
+    function rxp.ui.v2:SetFrameBackdropShown(frame, shown)
+        for _, key in ipairs({ "rxpBackground", "rxpBorder", "rxpShadow" }) do
+            if frame[key] then frame[key]:SetShown(shown) end
         end
-        return f
     end
-    function rxp.RenderFrame()
-        rxp:LoadActiveTheme()
-        rxp.renders = rxp.renders + 1
-        RXPFrame:UpdateVisuals()
+    local function applyBackdrop(frame)
+        for _, key in ipairs({ "rxpBackground", "rxpBorder", "rxpShadow" }) do
+            frame[key] = frame[key] or Frame("Frame", nil, frame)
+        end
+        rxp.ui.v2:SetFrameBackdropShown(frame, true)
+    end
+    ---Targeting.lua's CreateTargetFrame: the Active Targets window, an RXPV2MiniFrame AceGUI widget
+    ---made on first use; its frame is RXPTargetFrame, its title tab a frame of the widget, and its
+    ---UpdateSubTheme puts RestedXP's own backdrop on both, at every theme update.
+    function client:RXPTargetFrame()
+        local frame = Frame("Frame", "RXPV2MiniFrame1", UIParent)
+        _G.RXPTargetFrame = frame
+        -- Cleared by the next client, as the named frames are.
+        namedFrames[#namedFrames + 1] = "RXPTargetFrame"
+        local window = { frame = frame, title = Frame("Frame", "RXPV2MiniFrame1_title", frame) }
+        window.UpdateTheme = updateTheme
+        function window:UpdateSubTheme()
+            applyBackdrop(self.frame)
+            applyBackdrop(self.title)
+        end
+        rxp.targeting.activeTargetWindow = window
+        window:UpdateTheme()
+        return frame, window
+    end
+    rxp.targeting = {}
+    ---GuideWindow.lua's UpdateTheme: the active theme read again, the window redrawn.
+    function rxp:UpdateTheme()
+        self:LoadActiveTheme()
+        self.renders = self.renders + 1
+        RXPFrame:UpdateTheme()
     end
     ---SetStep: the active steps, pooled frames with a number box, backdrops set when the theme changed.
     function rxp.SetStep(n)
@@ -913,7 +942,6 @@ function LoadRXPForClient(client, opts)
             end
         end
     end
-    ---LoadGuide: a frame per step in the list below the active steps.
     ---LoadGuide: a frame per step in the list below the active steps, each with its step and a
     ---number box, all at 66% (the current one is lit by SetStep in RestedXP).
     function rxp:LoadGuide(steps)
@@ -965,8 +993,7 @@ function LoadRXPForClient(client, opts)
     end
 
     -- RestedXP's OnInitialize, before any plugin: the saved theme (ours unknown yet), the window.
-    rxp:LoadActiveTheme()
-    rxp.RenderFrame()
+    rxp:UpdateTheme()
     client.rxp = rxp
     return rxp
 end

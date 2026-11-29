@@ -75,6 +75,11 @@ local function fixV2()
     copy.edge.edgeFile, copy.edge.edgeSize = E.media.blankTex, E.mult
 end
 
+---RestedXP reads its theme again and redraws its windows; its menu is left as it is.
+local function redraw()
+    rxp:UpdateTheme(true)
+end
+
 ---Whether RestedXP's profile has the ElvUI theme.
 ---@return boolean
 local function active()
@@ -261,12 +266,25 @@ local function scrollMode()
     rxp.RXPFrame.ScrollFrame.ScrollBar:SetAlpha(on and 0 or 1)
 end
 
----The Active Targets frame and its title tab, built on first use; RestedXP sets both backdrops
----again on every render, in the theme's colour.
+---Hides RestedXP's own backdrop pieces of the Active Targets window, which its UpdateSubTheme
+---draws again at every theme update.
+---@param window RXPGuidesMiniFrame
+local function hideTargetsBackdrop(window)
+    rxp.ui.v2:SetFrameBackdropShown(window.frame, false)
+    rxp.ui.v2:SetFrameBackdropShown(window.title, false)
+end
+
+---The Active Targets window (RXPTargetFrame), built on first use: an RXPV2MiniFrame widget that
+---draws its own backdrop of textures, not SetBackdrop. Those are hidden, and the frame and its
+---title tab get ElvUI's template in ElvUI's colours.
 ---@param frame table
 local function skinTargets(frame)
-    Skin.Backdrop(frame, "Transparent", false, false, HUD)
-    Skin.Backdrop(frame.title, "Transparent", false, true, HUD)
+    local window = rxp.targeting.activeTargetWindow
+    if not window or window.frame ~= frame then return end
+    hideTargetsBackdrop(window)
+    hooksecurefunc(window, "UpdateSubTheme", hideTargetsBackdrop)
+    Skin.Backdrop(frame, "Transparent", true, false, HUD)
+    Skin.Backdrop(window.title, "Transparent", true, true, HUD)
     Skin.Shadow(frame, HUD)
     ns.Fonts.Watch(frame)
 end
@@ -276,7 +294,7 @@ function R:Load()
     if not rxp then return end
     color()
     rxp:RegisterTheme(theme)
-    if rxp.v2:IsGuideWindowEnabled() then fixV2() end
+    if rxp.v2:IsEnabled() then fixV2() end
     local frame = rxp.RXPFrame
     for _, key in ipairs({ "BottomFrame", "GuideName", "Footer" }) do
         Skin.Backdrop(frame[key], "Transparent", false, false, HUD)
@@ -292,7 +310,7 @@ function R:Load()
     R.classIcon = makeClassIcon(frame.GuideName)
     frame.Footer.cog:HookScript("OnEnter", cogEnter)
     frame.Footer.cog:HookScript("OnLeave", tintCog)
-    hooksecurefunc(frame, "UpdateVisuals", art)
+    hooksecurefunc(frame, "UpdateSubTheme", art)
     hooksecurefunc(rxp, "SetStep", skinSteps)
     hooksecurefunc(rxp, "SetStep", markSteps)
     hooksecurefunc(frame.BottomFrame, "UpdateFrame", markSteps)
@@ -309,27 +327,27 @@ function R:Load()
     Skin.Watch(R.TARGET_FRAMES, skinTargets)
     art()
     -- RestedXP read its saved theme before this one existed.
-    if active() then rxp.RenderFrame() end
+    if active() then redraw() end
 end
 
 function R:Update()
     if not rxp then return end
     color()
-    if rxp.v2:IsGuideWindowEnabled() then
+    if rxp.v2:IsEnabled() then
         rxp.v2:ConvertThemes()
         fixV2()
     end
     art()
     scrollMode()
     markSteps()
-    if active() then rxp.RenderFrame() end
+    if active() then redraw() end
 end
 
 ---Puts RestedXP on the ElvUI theme and redraws it.
 function R.UseTheme()
     if not rxp then return end
     rxp.settings.profile.activeTheme = R.THEME
-    rxp.RenderFrame()
+    redraw()
 end
 
 ns.AddAddon(R)

@@ -97,8 +97,15 @@ value out of range; calling it counts as the installer having run. `ShowInstalle
   On hover: a frame inside the guide window looks ten times a second (its OnUpdate runs only while
   the window shows) whether the pointer is over it, and fades the bar in (0.15 s) or out (0.4 s)
   with ElvUI's `UIFrameFadeIn`/`UIFrameFadeOut`, the timings of Carrot's own.
+- **RestedXP version**: written against RestedXP Guides v4.11.40, whose names it uses:
+  `addon.v2:IsEnabled()`, `addon:UpdateTheme()`, `RXPFrame:UpdateSubTheme()` (called through
+  `RXPFrame:UpdateTheme`).
+- **Active Targets**: an `RXPV2MiniFrame` AceGUI widget (`targeting.activeTargetWindow`, its frame
+  `RXPTargetFrame`), which draws its own backdrop of textures (`rxpBackground`, `rxpBorder`,
+  `rxpShadow`) on its frame and title tab in `UpdateSubTheme`. Those are hidden after each
+  `UpdateSubTheme`, and both get ElvUI's template.
 - **Art**: RestedXP sets its banners, logo and cog texture again on each render; after its
-  `UpdateVisuals` the plugin hides the banners and logo, shows the class icon (the game's
+  `UpdateSubTheme` the plugin hides the banners and logo, shows the class icon (the game's
   `Icons-Classes` sheet at the player's `CLASS_ICON_TCOORDS`, its rim cropped) in an ElvUI frame,
   and tints the cog's normal texture.
 - **Guide window shadow**: `RXPFrame` is 3 pixels wider than the list and footer it shows, so the

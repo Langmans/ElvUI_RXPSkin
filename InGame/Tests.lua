@@ -190,14 +190,15 @@ function Tests:RestedXPHasWhatTheSkinUses()
     if not C_AddOns.IsAddOnLoaded("RXPGuides") then return end
     local rxp = LibStub("AceAddon-3.0"):GetAddon("RXPGuides", true) --[[@as RXPGuidesAddon]]
     Exists(rxp)
-    IsTrue(isFunction(rxp.RegisterTheme) and isFunction(rxp.RenderFrame))
+    IsTrue(isFunction(rxp.RegisterTheme) and isFunction(rxp.UpdateTheme))
     IsTrue(isFunction(rxp.SetStep) and isFunction(rxp.LoadGuide))
-    IsTrue(isFunction(rxp.v2.IsGuideWindowEnabled) and isFunction(rxp.v2.ConvertThemes))
+    IsTrue(isFunction(rxp.v2.IsEnabled) and isFunction(rxp.v2.ConvertThemes))
+    IsTrue(isFunction(rxp.ui.v2.SetFrameBackdropShown))
     Exists(rxp.settings.profile.activeTheme)
     local frame = rxp.RXPFrame
     Exists(frame.GuideName.bg and frame.Footer.bg and frame.BottomFrame)
     Exists(frame.CurrentStepFrame.framePool and frame.ScrollChild.framePool)
-    IsTrue(isFunction(frame.UpdateVisuals) and isFunction(frame.UpdateScrollBar))
+    IsTrue(isFunction(frame.UpdateSubTheme) and isFunction(frame.UpdateScrollBar))
     Exists(frame.ScrollFrame.ScrollBar)
     -- Where names get their colours: the text colours by tag, the two functions hooked.
     IsTrue(isFunction(rxp.settings.ReplaceColors) and isFunction(rxp.Call))
@@ -210,10 +211,14 @@ function Tests:RestedXPHasWhatTheSkinUses()
     -- The art the plugin swaps: the logo and its class icon, and the cog button's texture.
     Exists(frame.GuideName.icon and frame.GuideName.classIcon)
     Exists(frame.Footer.cog:GetNormalTexture())
-    -- The Active Targets frame, once RestedXP built it, has its title tab.
-    ---@type table?
-    local targets = _G.RXPTargetFrame
-    if targets then Exists(targets.title) end
+    -- The Active Targets window, once RestedXP built it: a widget with its frame, title tab and
+    -- the UpdateSubTheme the skin follows.
+    local window = rxp.targeting and rxp.targeting.activeTargetWindow
+    if window then
+        AreEqual(_G.RXPTargetFrame, window.frame)
+        Exists(window.title)
+        IsTrue(isFunction(window.UpdateSubTheme))
+    end
     if ns.db().restedxp then Exists(rxp.themes[ns.RestedXP.THEME]) end
 end
 
