@@ -192,20 +192,64 @@ end)
 
 describe("the options page", function()
     it("is a page in ElvUI's options with a switch per addon", function()
-        local page = NewClient():LoadOptions()
+        local client = NewClient()
+        local page = client:LoadOptions()
         assert.equals("group", page.type)
         for _, key in ipairs({ "restedxp", "loreward", "navigator", "waymark", "hideArt", "scrollHover", "shadow" }) do
-            assert.equals("toggle", page.args[key].type)
+            assert.equals("toggle", client:Option(key).type)
             assert.is_true(page.get({ key }))
         end
     end)
 
-    it("greys out the banner switch while RestedXP's skin is off", function()
+    it("groups its options in two tabs of fieldsets, the description and installer above them", function()
+        local page = NewClient():LoadOptions()
+        assert.equals("tab", page.childGroups)
+        assert.equals("description", page.args.desc.type)
+        assert.equals("execute", page.args.install.type)
+        -- Each tab's fieldsets (inline groups) and what is in them.
+        local layout = {
+            general = {
+                addons = { "restedxp", "loreward", "navigator", "waymark" },
+                look = { "style", "alpha", "shadow" },
+                fonts = { "fonts", "fontFromElvUI", "font", "fontStyle", "fontShadow" },
+            },
+            rxp = {
+                window = { "hideArt", "scrollHover", "nameColors" },
+                active = { "stepStyle", "stepAlpha" },
+                list = {
+                    "markSteps",
+                    "pastStyle",
+                    "pastAlpha",
+                    "currentStyle",
+                    "currentAlpha",
+                    "futureStyle",
+                    "futureAlpha",
+                },
+            },
+        }
+        for tabKey, fieldsets in pairs(layout) do
+            local tab = page.args[tabKey]
+            assert.equals("group", tab.type)
+            for setKey, keys in pairs(fieldsets) do
+                local fieldset = tab.args[setKey]
+                assert.is_true(fieldset.inline)
+                local names = {}
+                for name in pairs(fieldset.args) do
+                    names[#names + 1] = name
+                end
+                table.sort(names)
+                table.sort(keys)
+                assert.same(keys, names)
+            end
+        end
+    end)
+
+    it("greys out the RestedXP tab while RestedXP's skin is off", function()
         local client = NewClient()
         local page = client:LoadOptions()
-        assert.is_false(page.args.hideArt.disabled())
+        assert.is_false(page.args.rxp.disabled())
         client:Set("restedxp", false)
-        assert.is_true(page.args.hideArt.disabled())
+        assert.is_true(page.args.rxp.disabled())
     end)
 
     it("asks for a reload when a skin is turned off, not when one is turned on", function()
@@ -922,21 +966,22 @@ describe("the translucent style", function()
 
     it("has a style choice, and an alpha slider greyed out in ElvUI's style", function()
         local client = NewClient()
-        local page = client:LoadOptions()
-        assert.equals("select", page.args.style.type)
-        assert.is_table(page.args.style.values.elvui and page.args.style.values.translucent and page.args.style.values)
-        assert.equals("range", page.args.alpha.type)
-        assert.is_true(page.args.alpha.disabled())
+        local style, alpha = client:Option("style"), client:Option("alpha")
+        assert.equals("select", style.type)
+        assert.is_table(style.values.elvui and style.values.translucent and style.values)
+        assert.equals("range", alpha.type)
+        assert.is_true(alpha.disabled())
         client:Set("style", "translucent")
-        assert.is_false(page.args.alpha.disabled())
+        assert.is_false(alpha.disabled())
         -- Each part's alpha, beside its style, only with a see-through style of its own.
-        local info = { "ElvUI_RXPSkin", "pastAlpha" }
-        assert.equals("range", page.args.pastAlpha.type)
-        assert.is_true(page.args.pastAlpha.disabled(info))
+        local info = { "ElvUI_RXPSkin", "rxp", "list", "pastAlpha" }
+        local pastAlpha = client:Option("pastAlpha")
+        assert.equals("range", pastAlpha.type)
+        assert.is_true(pastAlpha.disabled(info))
         client:Set("pastStyle", "transparent")
-        assert.is_false(page.args.pastAlpha.disabled(info))
+        assert.is_false(pastAlpha.disabled(info))
         client:Set("pastStyle", "elvui")
-        assert.is_true(page.args.pastAlpha.disabled(info))
+        assert.is_true(pastAlpha.disabled(info))
     end)
 
     it("can be set through the API, a wrong value ignored", function()
@@ -1112,11 +1157,10 @@ describe("the transparent style", function()
 
     it("is a choice in the options, with the alpha greyed out; the windows keep their shadow switch", function()
         local client = NewClient({ eltruism = true })
-        local page = client:LoadOptions()
-        assert.is_string(page.args.style.values.transparent)
+        assert.is_string(client:Option("style").values.transparent)
         client:Set("style", "transparent")
-        assert.is_false(page.args.shadow.disabled())
-        assert.is_true(page.args.alpha.disabled())
+        assert.is_false(client:Option("shadow").disabled())
+        assert.is_true(client:Option("alpha").disabled())
     end)
 end)
 
@@ -1239,7 +1283,7 @@ describe("the fonts", function()
         "have a font, an outline without ElvUI's shadow styles, and a shadow switch, greyed out with fonts off",
         function()
             local client = NewClient()
-            local args = client:LoadOptions().args
+            local args = client:LoadOptions().args.general.args.fonts.args
             assert.equals("toggle", args.fonts.type)
             assert.equals("LSM30_Font", args.font.dialogControl)
             assert.is_nil(args.fontStyle.values.SHADOW)
@@ -1387,11 +1431,10 @@ describe("the shadow variant", function()
     end)
 
     it("has its switch greyed out while neither Eltruism nor WindTools is loaded", function()
-        local disabled = NewClient():LoadOptions().args.shadow.disabled
-        assert.is_true(disabled())
+        assert.is_true(NewClient():Option("shadow").disabled())
         -- Loaded with its own option off still counts: the switch is there for when it is on.
-        assert.is_false(NewClient({ eltruism = false }):LoadOptions().args.shadow.disabled())
-        assert.is_false(NewClient({ windtools = false }):LoadOptions().args.shadow.disabled())
+        assert.is_false(NewClient({ eltruism = false }):Option("shadow").disabled())
+        assert.is_false(NewClient({ windtools = false }):Option("shadow").disabled())
     end)
 end)
 

@@ -362,8 +362,18 @@ function NewClient(opts)
     -- LibStub with the libraries the plugin asks for; RestedXP's addon object comes later.
     local locales, aceAddons = {}, {}
     local ACH = {}
-    function ACH:Group(groupName, desc, order, childGroups, get, set)
-        return { type = "group", name = groupName, desc = desc, order = order, get = get, set = set, args = {} }
+    function ACH:Group(groupName, desc, order, childGroups, get, set, disabled)
+        return {
+            type = "group",
+            name = groupName,
+            desc = desc,
+            order = order,
+            childGroups = childGroups,
+            get = get,
+            set = set,
+            disabled = disabled,
+            args = {},
+        }
     end
     function ACH:Toggle(toggleName, desc, order, _, _, width, get, set, disabled)
         return {
@@ -678,6 +688,19 @@ function NewClient(opts)
     function client:LoadOptions()
         self.optionsCallback()
         return E.Options.args[name]
+    end
+    ---An option by its key, wherever its tab or fieldset puts it on the page.
+    ---@param key string
+    ---@return table?
+    function client:Option(key)
+        local function find(group)
+            if group.args[key] then return group.args[key] end
+            for _, option in pairs(group.args) do
+                local found = option.type == "group" and find(option)
+                if found then return found end
+            end
+        end
+        return find(self:LoadOptions())
     end
     ---Changes a setting as its option on the page does.
     function client:Set(key, value)

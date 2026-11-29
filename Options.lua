@@ -1,5 +1,5 @@
--- The plugin's page in ElvUI's options (/ec > RXP Skin): a switch per addon, RestedXP's banners,
--- the shadows, the style, the active steps' own style and the alpha, and the fonts, read and written by key in the profile.
+-- The plugin's page in ElvUI's options (/ec > RXP Skin), in two tabs of fieldsets (General,
+-- RestedXP); every option read and written by its own key in the profile, whatever group it is in.
 -- Switching a skin or the fonts off asks for a reload, which is what takes it off; everything else
 -- applies at once.
 
@@ -59,7 +59,7 @@ end
 local function noPartAlpha(info)
     local part = info[#info]:sub(1, -6)
     local style = ns.db()[part .. "Style"] ---@type string
-    return not ns.db().restedxp or (style ~= ns.Skin.styles.translucent and style ~= ns.Skin.styles.transparent)
+    return style ~= ns.Skin.styles.translucent and style ~= ns.Skin.styles.transparent
 end
 
 ---@return boolean
@@ -73,50 +73,86 @@ local function ownFontOff()
     return not ns.db().fonts or ns.db().fontFromElvUI
 end
 
----LibElvUIPlugin calls this once ElvUI's options are loaded.
+-- Where each switch goes: its tab and fieldset.
+local SWITCH_PLACES = {
+    restedxp = "addons",
+    loreward = "addons",
+    navigator = "addons",
+    waymark = "addons",
+    shadow = "look",
+    fonts = "fonts",
+    hideArt = "window",
+    scrollHover = "window",
+    nameColors = "window",
+    markSteps = "list",
+}
+
+---A fieldset: an inline group with a title.
+---@param ACH LibAceConfigHelper
+---@param title string
+---@param order number
+---@return {args: table<string, table>, inline: boolean?}
+local function fieldset(ACH, title, order)
+    local group = ACH:Group(title, nil, order)
+    group.inline = true
+    return group
+end
+
+---LibElvUIPlugin calls this once ElvUI's options are loaded. The page: its description and the
+---installer above two tabs. General: the addons, the look and the fonts. RestedXP (greyed out with
+---its skin off): its window, its active steps, and its step list with a style and alpha per part.
 function ns.InsertOptions()
     local ACH = E.Libs.ACH
-    local page = ACH:Group(L.TITLE, nil, 100, nil, get, set)
-    local args = page.args
-    args.desc = ACH:Description(L.DESC, 0)
+    local page = ACH:Group(L.TITLE, nil, 100, "tab", get, set)
+    page.args.desc = ACH:Description(L.DESC, 0)
+    page.args.install = ACH:Execute(L.INSTALL_AGAIN, nil, 1, function()
+        ns.Install.Queue(true)
+    end)
+    local general = ACH:Group(L.TAB_GENERAL, nil, 10)
+    local rxp = ACH:Group(L.TAB_RESTEDXP, nil, 20, nil, nil, nil, rxpOff)
+    page.args.general, page.args.rxp = general, rxp
+    ---@type table<string, table>
+    local sets = {
+        addons = fieldset(ACH, L.SET_ADDONS, 1),
+        look = fieldset(ACH, L.SET_LOOK, 2),
+        fonts = fieldset(ACH, L.SET_FONTS, 3),
+        window = fieldset(ACH, L.SET_WINDOW, 1),
+        active = fieldset(ACH, L.SET_ACTIVE, 2),
+        list = fieldset(ACH, L.SET_LIST, 3),
+    }
+    general.args.addons, general.args.look, general.args.fonts = sets.addons, sets.look, sets.fonts
+    rxp.args.window, rxp.args.active, rxp.args.list = sets.window, sets.active, sets.list
     for order, key in ipairs(ns.SWITCHES) do
-        args[key] = ACH:Toggle(L[key .. "_TITLE"], L[key .. "_DESC"], order, nil, nil, "full")
+        sets[SWITCH_PLACES[key]].args[key] = ACH:Toggle(L[key .. "_TITLE"], L[key .. "_DESC"], order)
     end
-    args.hideArt.disabled = rxpOff
-    args.scrollHover.disabled = rxpOff
-    args.markSteps.disabled = rxpOff
-    args.nameColors.disabled = rxpOff
-    args.shadow.disabled = noShadow
+    sets.look.args.shadow.disabled = noShadow
+    sets.list.args.markSteps.width = "full"
     ---@type table<string, string>
     local styles = {
         [ns.Skin.styles.elvui] = L.STYLE_ELVUI,
         [ns.Skin.styles.translucent] = L.STYLE_TRANSLUCENT,
         [ns.Skin.styles.transparent] = L.STYLE_TRANSPARENT,
     }
-    args.style = ACH:Select(L.STYLE, L.STYLE_DESC, 10, styles)
+    sets.look.args.style = ACH:Select(L.STYLE, L.STYLE_DESC, -2, styles)
+    local range = { min = 0, max = 1, step = 0.05, isPercent = true }
+    sets.look.args.alpha = ACH:Range(L.ALPHA, L.ALPHA_DESC, -1, range, nil, nil, nil, notTranslucent)
+    -- Each part's style with its alpha beside it, a pair to a line.
     local stepStyles = { [ns.Skin.SAME] = L.STEP_STYLE_SAME }
     for key, label in pairs(styles) do
         stepStyles[key] = label
     end
-    local range = { min = 0, max = 1, step = 0.05, isPercent = true }
-    args.alpha = ACH:Range(L.ALPHA, L.ALPHA_DESC, 11, range, nil, nil, nil, notTranslucent)
-    -- Each part's style with its alpha beside it.
     for i, part in ipairs(ns.PARTS) do
         local key = part:upper() .. "STYLE"
-        args[part .. "Style"] =
-            ACH:Select(L[key], L[key .. "_DESC"], 10 + i * 2, stepStyles, nil, nil, nil, nil, rxpOff)
-        args[part .. "Alpha"] =
-            ACH:Range(L.PART_ALPHA, L.PART_ALPHA_DESC, 11 + i * 2, range, nil, nil, nil, noPartAlpha)
+        local into = part == "step" and sets.active or sets.list
+        into.args[part .. "Style"] = ACH:Select(L[key], L[key .. "_DESC"], 20 + i * 2, stepStyles, nil, 2)
+        into.args[part .. "Alpha"] =
+            ACH:Range(L.PART_ALPHA, L.PART_ALPHA_DESC, 21 + i * 2, range, 2, nil, nil, noPartAlpha)
     end
-    -- The fonts, below the styles.
-    args.fonts.order = 20
-    args.fontFromElvUI = ACH:Toggle(L.FONT_FROM_ELVUI, L.FONT_FROM_ELVUI_DESC, 21, nil, nil, "full", nil, nil, fontsOff)
-    args.font = ACH:SharedMediaFont(L.FONT, nil, 22, nil, nil, nil, ownFontOff)
-    args.fontStyle = ACH:FontFlags(L.FONT_STYLE, nil, 23, nil, nil, nil, ownFontOff)
-    args.fontStyle.values = ns.outlines()
-    args.fontShadow = ACH:Toggle(L.FONT_SHADOW, L.FONT_SHADOW_DESC, 24, nil, nil, nil, nil, nil, ownFontOff)
-    args.install = ACH:Execute(L.INSTALL_AGAIN, nil, 30, function()
-        ns.Install.Queue(true)
-    end)
+    local fonts = sets.fonts.args ---@type table<string, table>
+    fonts.fontFromElvUI = ACH:Toggle(L.FONT_FROM_ELVUI, L.FONT_FROM_ELVUI_DESC, 21, nil, nil, nil, nil, nil, fontsOff)
+    fonts.font = ACH:SharedMediaFont(L.FONT, nil, 22, nil, nil, nil, ownFontOff)
+    fonts.fontStyle = ACH:FontFlags(L.FONT_STYLE, nil, 23, nil, nil, nil, ownFontOff)
+    fonts.fontStyle.values = ns.outlines()
+    fonts.fontShadow = ACH:Toggle(L.FONT_SHADOW, L.FONT_SHADOW_DESC, 24, nil, nil, nil, nil, nil, ownFontOff)
     E.Options.args[NAME] = page
 end

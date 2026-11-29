@@ -34,6 +34,7 @@
   upcoming steps (v1 and v2): the style's, or another, such as framed steps in a transparent
   guide window; a row takes its new style as the guide moves on. Each has an alpha too: the
   backdrop's when translucent, the text's when transparent.
+- The options page in two tabs, General and RestedXP, with the options in fieldsets.
 - Navigator's waypoint header on ElvUI's backdrop instead of its panel art, following the style.
 - "Mark the current step" is a bar in the value colour along the current step only; the rows'
   dimming is RestedXP's own again, or the parts' alpha.
