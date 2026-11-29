@@ -751,6 +751,23 @@ describe("Loreward", function()
         assert.is_nil(row.handled)
     end)
 
+    it("skins widgets a window gains while it stays open, a few times a second", function()
+        -- Find builds its rows (an Open button each) as you search or scroll, without showing again.
+        local client = NewClient()
+        local box = client:LorewardWindow("LorewardFindWindow")
+        client:Tick()
+        local driver
+        for _, child in ipairs({ box:GetChildren() }) do
+            if child.scripts.OnUpdate then driver = child end
+        end
+        local list = client.Frame("Frame", nil, box)
+        local row = client.Frame("Button", nil, list, "UIPanelButtonNoTooltipTemplate")
+        driver.scripts.OnUpdate(driver, 0.1)
+        assert.is_nil(row.handled)
+        driver.scripts.OnUpdate(driver, 0.2)
+        assert.equals("Button", row.handled)
+    end)
+
     it("gives its progress strip's bar the look of ElvUI's data bars", function()
         local client = NewClient()
         local strip = client:LorewardStrip()

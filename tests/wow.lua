@@ -258,6 +258,9 @@ function NewClient(opts)
         function f:GetChildren()
             return unpack(self.children)
         end
+        function f:GetParent()
+            return self.parent
+        end
         function f:GetRegions()
             return unpack(self.regions)
         end

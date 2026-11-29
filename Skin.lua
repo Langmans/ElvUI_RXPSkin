@@ -263,7 +263,21 @@ function Skin.Shadow(frame, hud)
     updateShadow(frame)
 end
 
----Skins a window and its widgets, and the widgets it gains later each time it is shown.
+-- How often an open window is looked through for widgets it gained (rows a list built).
+local SWEEP_EVERY = 0.25
+
+---A window's sweeper: a child frame, so its OnUpdate runs only while the window shows.
+---@param driver table
+---@param elapsed number
+local function sweep(driver, elapsed)
+    driver.since = driver.since + elapsed
+    if driver.since < SWEEP_EVERY then return end
+    driver.since = 0
+    Skin.Widgets(driver:GetParent())
+end
+
+---Skins a window and its widgets, and the widgets it gains later: when it is shown, and a few
+---times a second while it stays open (a list that builds rows as you search or scroll).
 ---@param frame table
 ---@param template string? with one, the window gets ElvUI's backdrop in its colours too
 ---@param hud boolean? part of the HUD: it and its widgets follow the see-through styles
@@ -274,6 +288,9 @@ function Skin.Window(frame, template, hud)
     ns.Fonts.Watch(frame)
     Skin.Widgets(frame)
     frame:HookScript("OnShow", Skin.Widgets)
+    local driver = CreateFrame("Frame", nil, frame)
+    driver.since = 0
+    driver:SetScript("OnUpdate", sweep)
 end
 
 ---Waits for named frames an addon builds on first use, and hands each to `fn` once it exists.

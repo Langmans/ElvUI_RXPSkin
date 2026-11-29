@@ -26,4 +26,6 @@
 - Changing an option no longer loads RestedXP's guide again (the step list lost its quest names
   for a while); with "Mark the current step" off the list looks as RestedXP draws it.
 - RestedXP's v2 guide window: ElvUI's backdrop and shadow on its header and step list frame, and
-  ElvUI's art (class icon, tinted buttons, no banner).
+  ElvUI's art (class icon, tinted buttons, no banner); its step list's rows in ElvUI's style with
+  the step marks, and ElvUI's scroll bar.
+- Widgets a window gains while it stays open (Loreward's Find rows) are skinned too.
