@@ -162,9 +162,12 @@ function NewClient(opts)
             end
             return fs
         end
-        local r = { shown = true, kind = "Texture" }
+        local r = { shown = true, kind = "Texture", layer = "ARTWORK" }
         function r:GetObjectType()
             return self.kind
+        end
+        function r:GetDrawLayer()
+            return self.layer
         end
         function r:SetTexture(file)
             self.file = file
@@ -264,8 +267,9 @@ function NewClient(opts)
         function f:GetRegions()
             return unpack(self.regions)
         end
-        function f:CreateTexture()
+        function f:CreateTexture(_, layer)
             local t = Region("Texture")
+            t.layer = layer or t.layer
             self.regions[#self.regions + 1] = t
             return t
         end
@@ -760,6 +764,20 @@ function NewClient(opts)
         local f = Frame("Frame", windowName, UIParent, "BackdropTemplate")
         f.close = Frame("Button", nil, f, "UIPanelCloseButton")
         f.dropdown = Frame("Frame", nil, f, "UIDropDownMenuTemplate")
+        return f
+    end
+    ---Navigator's waypoint header (Core\WorldMarker.lua), made on first use: no backdrop, three
+    ---BACKGROUND slices of panel art, an OVERLAY icon and its text.
+    ---@return table
+    function client:NavigatorHeader()
+        local f = Frame("Frame", "RXPNavigatorWorldMarkerHeader", UIParent)
+        f.slices = {
+            f:CreateTexture(nil, "BACKGROUND"),
+            f:CreateTexture(nil, "BACKGROUND"),
+            f:CreateTexture(nil, "BACKGROUND"),
+        }
+        f.icon = f:CreateTexture(nil, "OVERLAY")
+        f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         return f
     end
     ---Clicks an option button of the installer page shown.

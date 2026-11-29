@@ -1,7 +1,8 @@
 -- RestedXP Navigator. Its UI helper (UI\Theme.lua) builds every panel, button and check box from
 -- one colour table, RXPNavigator.UI.colors, read when a panel is made; this fills it with ElvUI's
 -- colours. Its named windows then get their remaining Blizzard widgets skinned: close buttons and
--- drop-down menus.
+-- drop-down menus. Its waypoint header at the top of the screen is panel art instead (three
+-- BACKGROUND slices); that gives way to ElvUI's template, as part of the HUD.
 
 local _, ns = ... ---@type string, ElvUIRXPSkinNamespace
 local E = ElvUI[1]
@@ -18,6 +19,9 @@ N.WINDOWS = {
     "RXPNavigatorNews",
     "RXPNavigatorCopyDialog",
 }
+
+-- What stays on screen while playing, made on first use (Core\WorldMarker.lua).
+N.HUD = { "RXPNavigatorWorldMarkerHeader" }
 
 -- Navigator's colour roles, each with the ElvUI colour that takes it.
 local roles = {
@@ -45,9 +49,28 @@ local function skin(frame)
     Skin.Window(frame)
 end
 
+---Hides the panel art among a frame's regions: its BACKGROUND textures.
+---@param ... table the frame's regions
+local function hideArt(...)
+    for i = 1, select("#", ...) do
+        local region = select(i, ...) ---@type table
+        if region:GetObjectType() == "Texture" and region:GetDrawLayer() == "BACKGROUND" then region:Hide() end
+    end
+end
+
+---A HUD frame: its panel art hidden, ElvUI's template in the plugin's style, a shadow, fonts.
+---@param frame table
+local function skinHud(frame)
+    hideArt(frame:GetRegions())
+    Skin.Backdrop(frame, "Transparent", true, false, true)
+    Skin.Shadow(frame, true)
+    ns.Fonts.Watch(frame)
+end
+
 function N:Load()
     color()
     Skin.Watch(self.WINDOWS, skin)
+    Skin.Watch(self.HUD, skinHud)
 end
 
 function N:Update()

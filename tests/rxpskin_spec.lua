@@ -1414,4 +1414,18 @@ describe("RestedXP Navigator", function()
         assert.equals("DropDownBox", f.dropdown.handled)
         assert.is_nil(f.dropdown.Button.handled)
     end)
+
+    it("puts its waypoint header on ElvUI's backdrop instead of its panel art, as part of the HUD", function()
+        local client = NewClient({ eltruism = true })
+        local header = client:NavigatorHeader()
+        client:Tick()
+        for _, slice in ipairs(header.slices) do
+            assert.is_false(slice:IsShown())
+        end
+        assert.is_true(header.icon:IsShown())
+        assert.equals("Transparent", header.template)
+        assert.is_table(header.shadow)
+        client:Set("style", "transparent")
+        assert.equals("NoBackdrop", header.template)
+    end)
 end)
