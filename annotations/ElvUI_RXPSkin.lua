@@ -156,6 +156,32 @@ ElvUI = nil
 ---@field UpdateTheme fun(self: RXPGuidesMiniFrame, payload: table?)
 ---@field UpdateSubTheme fun(self: RXPGuidesMiniFrame, payload: table?)
 
+---The RXPV2GuideWindow AceGUI widget (UI\V2\Core.lua), the guide window of the v2 interface: the
+---header (upperFrame) over the step list's frame; UpdateSubTheme draws RestedXP's own backdrops
+---of textures on them and on the guide name, and sets its banner, logo and buttons again.
+---@class RXPGuidesV2Window
+---@field frame Frame
+---@field upperFrame Frame
+---@field header Frame
+---@field guideNameFrame Frame
+---@field guideStepsFrame Frame
+---@field banner Texture
+---@field iconLogo Texture
+---@field classIcon Texture the theme's small class icon over the logo
+---@field settingsButton Button
+---@field guideSelectButton Button
+---@field footerBackground Texture
+---@field UpdateTheme fun(self: RXPGuidesV2Window, payload: table?)
+---@field UpdateSubTheme fun(self: RXPGuidesV2Window, payload: table?)
+
+---RestedXP's v2 interface object (addon.v2).
+---@class RXPGuidesV2
+---@field themes table<string, RXPGuidesThemeV2>
+---@field state? {guideWindow: RXPGuidesV2Window?}
+---@field IsEnabled fun(self: RXPGuidesV2): boolean
+---@field ConvertThemes fun(self: RXPGuidesV2)
+---@field GetGuideWindow fun(self: RXPGuidesV2): RXPGuidesV2Window? makes the guide window on first call
+
 ---RestedXP Guides' AceAddon object (v4.11.40 on), the parts the plugin touches.
 ---@class RXPGuidesAddon
 ---@field settings {profile: {activeTheme: string}, ReplaceColors: fun(element: any): string?}
@@ -165,7 +191,7 @@ ElvUI = nil
 ---@field activeTheme? {textColor: number[]} the theme drawn with now
 ---@field colors {bottomFrameBG: number[]} the active theme's colours, read by LoadActiveTheme
 ---@field GetGuideProgress fun(): number? the step the guide stands at; nil without a guide
----@field v2 {themes: table<string, RXPGuidesThemeV2>, IsEnabled: fun(self: table): boolean, ConvertThemes: fun(self: table)}
+---@field v2 RXPGuidesV2
 ---@field ui {v2: {SetFrameBackdropShown: fun(self: table, frame: table, shown: boolean)}}
 ---@field targeting {activeTargetWindow: RXPGuidesMiniFrame?}
 ---@field RXPFrame RXPGuidesFrame

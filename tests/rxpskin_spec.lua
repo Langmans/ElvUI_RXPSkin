@@ -428,6 +428,55 @@ describe("RestedXP Guides", function()
         assert.is_false(window.title.rxpShadow:IsShown())
     end)
 
+    it("skins RestedXP's v2 guide window once RestedXP makes it", function()
+        -- Made after the plugin loaded: v2 switched on in RestedXP's settings while playing.
+        local client = NewClient({ eltruism = true })
+        client.rxp.settings.profile.enableV2Interface = true
+        local window = client.rxp.v2:GetGuideWindow()
+        assert.equals("Transparent", window.upperFrame.template)
+        assert.equals("Transparent", window.guideStepsFrame.template)
+        assert.is_table(window.frame.shadow)
+        -- RestedXP's own backdrops and footer background are hidden, also after it draws again.
+        for _ = 1, 2 do
+            for _, part in ipairs({ window.upperFrame, window.guideNameFrame, window.guideStepsFrame }) do
+                assert.is_false(part.rxpBackground:IsShown())
+                assert.is_false(part.rxpBorder:IsShown())
+                assert.is_false(part.rxpShadow:IsShown())
+            end
+            assert.is_false(window.footerBackground:IsShown())
+            window:UpdateTheme()
+        end
+        -- Made once: a second call finds the same window.
+        assert.equals(window, client.rxp.v2:GetGuideWindow())
+    end)
+
+    it("gives the v2 guide window ElvUI's art: no banner, the class icon, tinted buttons", function()
+        -- With v2 on at login the window is there before the plugin loads.
+        local client = NewClient({ v2 = true })
+        local window = client.rxp.v2:GetGuideWindow()
+        local value = client.E.media.rgbvaluecolor
+        local holder = client.ns.RestedXP.v2ClassIcon
+        for _ = 1, 2 do
+            assert.is_false(window.banner:IsShown())
+            assert.is_false(window.iconLogo:IsShown())
+            assert.is_false(window.classIcon:IsShown())
+            assert.is_true(holder:IsShown())
+            for _, button in ipairs({ window.settingsButton, window.guideSelectButton }) do
+                assert.same({ value.r, value.g, value.b, 1 }, button:GetNormalTexture().color)
+            end
+            window:UpdateTheme()
+        end
+        assert.equals(window.header, holder.parent)
+        local cog = window.settingsButton
+        cog.scripts.OnEnter(cog)
+        assert.same({ 1, 1, 1, 1 }, cog:GetNormalTexture().color)
+        client:Set("hideArt", false)
+        assert.is_true(window.banner:IsShown())
+        assert.is_true(window.iconLogo:IsShown())
+        assert.is_false(holder:IsShown())
+        assert.is_false(cog:GetNormalTexture().desaturated)
+    end)
+
     it("hides the banners behind the guide name and footer, unless told not to", function()
         local client = NewClient()
         local frame = client.rxp.RXPFrame

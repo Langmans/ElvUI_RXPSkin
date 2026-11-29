@@ -220,6 +220,15 @@ function Tests:RestedXPHasWhatTheSkinUses()
         Exists(window.title)
         IsTrue(isFunction(window.UpdateSubTheme))
     end
+    -- The v2 guide window, made on first use, and the parts of it the skin takes.
+    IsTrue(isFunction(rxp.v2.GetGuideWindow))
+    local v2 = rxp.v2.state and rxp.v2.state.guideWindow
+    if v2 then
+        Exists(v2.upperFrame and v2.guideNameFrame and v2.guideStepsFrame and v2.header)
+        Exists(v2.banner and v2.iconLogo and v2.classIcon and v2.footerBackground)
+        Exists(v2.settingsButton:GetNormalTexture() and v2.guideSelectButton:GetNormalTexture())
+        IsTrue(isFunction(v2.UpdateSubTheme))
+    end
     if ns.db().restedxp then Exists(rxp.themes[ns.RestedXP.THEME]) end
 end
 

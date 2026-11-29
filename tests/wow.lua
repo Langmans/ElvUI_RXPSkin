@@ -915,6 +915,62 @@ function LoadRXPForClient(client, opts)
         return frame, window
     end
     rxp.targeting = {}
+    ---A button with a normal texture that SetNormalTexture replaces, as the v1 cog has.
+    ---@param parent table
+    local function iconButton(parent)
+        local button = Frame("Button", nil, parent)
+        local texture = button:CreateTexture()
+        function button:SetNormalTexture(file)
+            texture:SetTexture(file)
+            texture.desaturated, texture.color = nil, { 1, 1, 1, 1 }
+        end
+        function button:GetNormalTexture()
+            return texture
+        end
+        return button
+    end
+    ---UI\V2\Core.lua's GetGuideWindow: the v2 guide window, an RXPV2GuideWindow AceGUI widget made on
+    ---first call. Its UpdateSubTheme puts RestedXP's own backdrops on the header, guide name and step
+    ---list frame again, and its banner, logo and buttons' art.
+    rxp.v2.state = {}
+    function rxp.v2:GetGuideWindow()
+        if self.state.guideWindow then return self.state.guideWindow end
+        local frame = Frame("Frame", nil, UIParent, "BackdropTemplate")
+        local upperFrame = Frame("Frame", nil, frame, "BackdropTemplate")
+        local header = Frame("Frame", nil, upperFrame)
+        local guideNameFrame = Frame("Frame", nil, header)
+        local guideStepsFrame = Frame("Frame", nil, frame, "BackdropTemplate")
+        local footer = Frame("Frame", nil, guideStepsFrame)
+        local window = {
+            frame = frame,
+            upperFrame = upperFrame,
+            header = header,
+            guideNameFrame = guideNameFrame,
+            guideStepsFrame = guideStepsFrame,
+            banner = header:CreateTexture(),
+            iconLogo = header:CreateTexture(),
+            classIcon = header:CreateTexture(),
+            settingsButton = iconButton(guideNameFrame),
+            guideSelectButton = iconButton(guideNameFrame),
+            footer = footer,
+            footerBackground = footer:CreateTexture(),
+            UpdateTheme = updateTheme,
+        }
+        function window:UpdateSubTheme()
+            applyBackdrop(self.upperFrame)
+            applyBackdrop(self.guideNameFrame)
+            applyBackdrop(self.guideStepsFrame)
+            self.footerBackground:SetColorTexture(0.1, 0.1, 0.1, 1)
+            self.banner:Show()
+            self.iconLogo:Show()
+            self.classIcon:Show()
+            self.settingsButton:SetNormalTexture("rxp-settings")
+            self.guideSelectButton:SetNormalTexture("rxp-guides")
+        end
+        self.state.guideWindow = window
+        window:UpdateTheme()
+        return window
+    end
     ---GuideWindow.lua's UpdateTheme: the active theme read again, the window redrawn, and the guide
     ---loaded again (its list rebuilt, quest names not yet known) unless skipGuideReload.
     ---@param skipMenu boolean?
@@ -1000,6 +1056,8 @@ function LoadRXPForClient(client, opts)
 
     -- RestedXP's OnInitialize, before any plugin: the saved theme (ours unknown yet), the window.
     rxp:UpdateTheme()
+    -- With v2 on, its guide window is made at login, before the plugin loads.
+    if opts.v2 then rxp.v2:GetGuideWindow() end
     client.rxp = rxp
     return rxp
 end

@@ -8,6 +8,8 @@
 -- step states. The step list's scroll bar is ElvUI's, by default shown only while the pointer is
 -- over the guide window. With the art switch on, RestedXP's banners
 -- and logo give way to the player's class icon in an ElvUI frame, and its cog is tinted.
+-- The v2 interface has a guide window of its own; its header and step list frame get ElvUI's
+-- template and the same art, its step list is still RestedXP's.
 
 local _, ns = ... ---@type string, ElvUIRXPSkinNamespace
 local E = ElvUI[1]
@@ -17,6 +19,8 @@ local Skin = ns.Skin
 ---@field shadowFrame? Frame the frame the guide window's shadow goes round
 ---@field classIcon? table the player's class icon in an ElvUI frame, in place of RestedXP's logo
 ---@field scrollDriver? table the frame whose OnUpdate fades the scroll bar in and out on hover
+---@field v2Window? RXPGuidesV2Window the v2 guide window, once skinned
+---@field v2ClassIcon? table the class icon in an ElvUI frame on the v2 window's header
 local R = { ADDON = "RXPGuides", key = "restedxp", THEME = "ElvUI" }
 ns.RestedXP = R
 -- RestedXP's frames built on first use (Targeting.lua).
@@ -95,13 +99,16 @@ end
 local CLASS_ICONS = "Interface\\WorldStateFrame\\Icons-Classes"
 local CROP = 0.02
 
----The player's class icon in an ElvUI frame, where RestedXP's logo sits on the guide name.
----@param guideName table
+---The player's class icon in an ElvUI frame, where RestedXP's logo sits: 30 pixels, its centre
+---this far from the left edge of the frame it is on.
+---@param parent table
+---@param x number
 ---@return table
-local function makeClassIcon(guideName)
-    local holder = CreateFrame("Frame", nil, guideName)
+local function makeClassIcon(parent, x)
+    local holder = CreateFrame("Frame", nil, parent)
     holder:SetSize(30, 30)
-    holder:SetPoint("CENTER", guideName, "LEFT", 16, 0)
+    holder:SetPoint("CENTER", parent, "LEFT", x, 0)
+    holder:SetFrameLevel(parent:GetFrameLevel() + 3)
     local icon = holder:CreateTexture(nil, "ARTWORK")
     icon:SetInside()
     icon:SetTexture(CLASS_ICONS)
@@ -149,6 +156,49 @@ local function art()
     local holder = R.classIcon
     if holder then holder:SetShown(on) end
     tintCog(frame.Footer.cog)
+    local window, icon = R.v2Window, R.v2ClassIcon
+    if not window then return end
+    if not icon then return end
+    window.banner:SetShown(not on)
+    window.iconLogo:SetShown(not on)
+    window.classIcon:SetShown(not on)
+    icon:SetShown(on)
+    tintCog(window.settingsButton)
+    tintCog(window.guideSelectButton)
+end
+
+-- The v2 guide window's frames with a backdrop of RestedXP's own.
+local V2_BACKDROPS = { "upperFrame", "guideNameFrame", "guideStepsFrame" }
+
+---What the v2 guide window's UpdateSubTheme draws again: RestedXP's own backdrops and footer
+---background, hidden; its art, or ElvUI's in its place.
+---@param window RXPGuidesV2Window
+local function v2Theme(window)
+    for _, key in ipairs(V2_BACKDROPS) do
+        rxp.ui.v2:SetFrameBackdropShown(window[key], false)
+    end
+    window.footerBackground:Hide()
+    art()
+end
+
+---RestedXP's v2 guide window (UI\V2\Core.lua), an AceGUI widget made by GetGuideWindow on first
+---use, drawing its own backdrops of textures: those give way to ElvUI's template on the header
+---and the step list below it, with a shadow round the whole.
+local function skinV2()
+    local window = rxp.v2.state and rxp.v2.state.guideWindow
+    if not window or R.v2Window then return end
+    R.v2Window = window
+    Skin.Backdrop(window.upperFrame, "Transparent", true, false, HUD)
+    Skin.Backdrop(window.guideStepsFrame, "Transparent", true, false, HUD)
+    Skin.Shadow(window.frame, HUD)
+    R.v2ClassIcon = makeClassIcon(window.header, 21)
+    for _, button in ipairs({ window.settingsButton, window.guideSelectButton }) do
+        button:HookScript("OnEnter", cogEnter)
+        button:HookScript("OnLeave", tintCog)
+    end
+    hooksecurefunc(window, "UpdateSubTheme", v2Theme)
+    v2Theme(window)
+    ns.Fonts.Watch(window.frame)
 end
 
 ---The active steps, built and pooled by SetStep, each with a number box.
@@ -305,7 +355,7 @@ function R:Load()
     holder:SetFrameLevel(math.max(frame.BottomFrame:GetFrameLevel() - 1, 0))
     R.shadowFrame = holder
     Skin.Shadow(holder, HUD)
-    R.classIcon = makeClassIcon(frame.GuideName)
+    R.classIcon = makeClassIcon(frame.GuideName, 16)
     frame.Footer.cog:HookScript("OnEnter", cogEnter)
     frame.Footer.cog:HookScript("OnLeave", tintCog)
     hooksecurefunc(frame, "UpdateSubTheme", art)
@@ -323,6 +373,8 @@ function R:Load()
     R.scrollDriver:SetScript("OnUpdate", hoverScroll)
     scrollMode()
     Skin.Watch(R.TARGET_FRAMES, skinTargets)
+    hooksecurefunc(rxp.v2, "GetGuideWindow", skinV2)
+    skinV2()
     art()
     -- RestedXP read its saved theme before this one existed.
     if active() then redraw() end

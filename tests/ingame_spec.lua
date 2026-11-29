@@ -56,6 +56,8 @@ describe("the in-game tests", function()
             { eltruism = true, windtools = true },
             { rxp = false, loreward = false },
             { db = { style = "transparent" }, elvuiFont = "Roboto" },
+            -- RestedXP's v2 interface, its guide window made at login.
+            { v2 = true },
         }
         for _, opts in ipairs(setups) do
             local unit = FakeWoWUnit()
