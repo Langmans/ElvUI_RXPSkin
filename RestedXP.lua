@@ -21,6 +21,7 @@ local Skin = ns.Skin
 ---@field scrollDriver? table the frame whose OnUpdate fades the scroll bar in and out on hover
 ---@field v2Window? RXPGuidesV2Window the v2 guide window, once skinned
 ---@field v2ClassIcon? table the class icon in an ElvUI frame on the v2 window's header
+---@field v2ActiveSteps? RXPGuidesV2ActiveSteps the player's v2 active steps, once hooked
 local R = { ADDON = "RXPGuides", key = "restedxp", THEME = "ElvUI" }
 ns.RestedXP = R
 -- RestedXP's frames built on first use (Targeting.lua).
@@ -205,8 +206,8 @@ end
 ---The active steps, built and pooled by SetStep, each with a number box.
 local function skinSteps()
     for _, step in ipairs(rxp.RXPFrame.CurrentStepFrame.framePool) do
-        Skin.Backdrop(step, "Transparent", false, false, HUD)
-        Skin.Backdrop(step.number, "Transparent", false, true, HUD)
+        Skin.Backdrop(step, "Transparent", false, false, Skin.STEPS)
+        Skin.Backdrop(step.number, "Transparent", false, true, Skin.STEPS)
     end
     ns.Fonts.Sweep(rxp.RXPFrame.CurrentStepFrame)
 end
@@ -323,6 +324,46 @@ function R.skinV2List(steps)
     scroll.scrollbg:Hide()
     scroll.UpdateSubTheme = function() end
     scroll.scrollbar:SetAlpha(ns.db().scrollHover and 0 or 1)
+end
+
+---Hides RestedXP's own backdrop and shadow of a v2 active step's card and title tab, which its
+---UpdateSubTheme draws again.
+---@param item RXPGuidesV2ActiveStep
+local function hideActiveBackdrop(item)
+    rxp.ui.v2:SetFrameBackdropShown(item.card, false)
+    rxp.ui.v2:SetFrameBackdropShown(item.title, false)
+end
+
+-- The v2 active steps already skinned; AceGUI pools them. Weak keys.
+---@type table<table, true>
+local skinnedSteps = setmetatable({}, { __mode = "k" })
+
+---After each layout of the v2 active steps: every new one (a card with a title tab) gets ElvUI's
+---template in the step style, as the v1 active steps do, and a shadow round its card.
+---@param container RXPGuidesV2ActiveSteps
+local function v2ActiveSteps(container)
+    for _, item in ipairs(container.children) do
+        if item.card and not skinnedSteps[item] then
+            skinnedSteps[item] = true
+            hideActiveBackdrop(item)
+            hooksecurefunc(item, "UpdateSubTheme", hideActiveBackdrop)
+            Skin.Backdrop(item.card, "Transparent", true, false, Skin.STEPS)
+            Skin.Backdrop(item.title, "Transparent", true, true, Skin.STEPS)
+            Skin.Shadow(item.card, Skin.STEPS)
+            ns.Fonts.Watch(item.card)
+        end
+    end
+end
+
+---The player's v2 active steps (an RXPV2ActiveStepsFrame container), made by
+---GetActiveStepsFrame on first use; AceGUI calls its LayoutFinished after each layout.
+local function skinActiveSteps()
+    local state = rxp.v2.state and rxp.v2.state.player[rxp.player.name]
+    local container = state and state.activeStepFrame
+    if not container or R.v2ActiveSteps then return end
+    R.v2ActiveSteps = container
+    hooksecurefunc(container, "LayoutFinished", v2ActiveSteps)
+    v2ActiveSteps(container)
 end
 
 ---The step list's scroll bar in ElvUI's style. RestedXP's UpdateScrollBar does nothing but put
@@ -446,6 +487,8 @@ function R:Load()
     Skin.Watch(R.TARGET_FRAMES, skinTargets)
     hooksecurefunc(rxp.v2, "GetGuideWindow", skinV2)
     skinV2()
+    hooksecurefunc(rxp.v2, "GetActiveStepsFrame", skinActiveSteps)
+    skinActiveSteps()
     art()
     -- RestedXP read its saved theme before this one existed.
     if active() then redraw() end

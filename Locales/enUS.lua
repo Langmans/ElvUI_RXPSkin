@@ -31,6 +31,9 @@ L.STYLE_DESC = "For what stays on screen while playing: the guide window, Lorewa
 L.STYLE_ELVUI = "ElvUI"
 L.STYLE_TRANSLUCENT = "Translucent"
 L.STYLE_TRANSPARENT = "Transparent"
+L.STEP_STYLE = "Step style"
+L.STEP_STYLE_DESC = "For RestedXP's active steps: the style above, or one of their own, e.g. framed steps in a transparent guide window."
+L.STEP_STYLE_SAME = "Same as Style"
 L.ALPHA = "Translucent backdrop"
 L.ALPHA_DESC = "How solid the windows' backdrop is in the translucent style."
 

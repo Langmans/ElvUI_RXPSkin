@@ -18,38 +18,56 @@ ns.Skin = Skin
 
 -- The looks the plugin offers.
 Skin.styles = { elvui = "elvui", translucent = "translucent", transparent = "transparent" }
+-- The step style that is the plugin's style.
+Skin.SAME = "same"
+-- The HUD's active steps (RestedXP's current steps), which can have a style of their own: the
+-- value of `hud` for them; `true` is the rest of the HUD.
+Skin.STEPS = "steps"
 -- ElvUI's template for a frame without backdrop.
 local NONE = "NoBackdrop"
 
 -- Skinned frames, each with its template, whether ElvUI's colours are forced, whether it is nested
--- in a window, whether it is part of the HUD, and the template it has now. Weak keys.
----@type table<table, { template: string, force: boolean, inner: boolean, hud: boolean, current: string }>
+-- in a window, what part of the HUD it is (false outside it), and the template it has now. Weak keys.
+---@type table<table, { template: string, force: boolean, inner: boolean, hud: boolean|string, current: string }>
 local skinned = setmetatable({}, { __mode = "k" })
 -- Frames being skinned right now, whose own hooks must not run.
 local locked = setmetatable({}, { __mode = "k" })
 -- Widgets already handed to ElvUI's Skins.
 local handled = setmetatable({}, { __mode = "k" })
--- The windows that take a shadow, each with whether it is part of the HUD. Weak keys.
----@type table<table, boolean>
+-- The windows that take a shadow, each with what part of the HUD it is (false outside). Weak keys.
+---@type table<table, boolean|string>
 local shadowed = setmetatable({}, { __mode = "k" })
 -- The windows whose widgets are skinned, each with whether it is part of the HUD. Weak keys.
 ---@type table<table, boolean>
 local windows = setmetatable({}, { __mode = "k" })
 local updateShadow -- with the shadows, below
 
----The backdrop alpha of the current style: the plugin's alpha in the translucent style, 0 in the
----transparent one, nil in ElvUI's own (the template's alpha).
----@return number?
-function Skin.Alpha()
+---The style a frame follows: ElvUI's outside the HUD, the step style for the active steps unless
+---that is "same", else the plugin's style.
+---@param hud boolean|string? what part of the HUD; nil the plugin's style
+---@return string
+function Skin.StyleOf(hud)
+    if hud == false then return Skin.styles.elvui end
     local db = ns.db()
-    if db.style == Skin.styles.transparent then return 0 end
-    return db.style == Skin.styles.translucent and db.alpha or nil
+    if hud == Skin.STEPS and db.stepStyle ~= Skin.SAME then return db.stepStyle end
+    return db.style
 end
 
----Whether the current style is the transparent one.
+---The backdrop alpha of a style: the plugin's alpha in the translucent style, 0 in the
+---transparent one, nil in ElvUI's own (the template's alpha).
+---@param hud boolean|string? what part of the HUD; nil the plugin's style
+---@return number?
+function Skin.Alpha(hud)
+    local style = Skin.StyleOf(hud)
+    if style == Skin.styles.transparent then return 0 end
+    return style == Skin.styles.translucent and ns.db().alpha or nil
+end
+
+---Whether a style is the transparent one.
+---@param hud boolean|string? what part of the HUD; nil the plugin's style
 ---@return boolean
-function Skin.Transparent()
-    return ns.db().style == Skin.styles.transparent
+function Skin.Transparent(hud)
+    return Skin.StyleOf(hud) == Skin.styles.transparent
 end
 
 ---The background colour of a template: ElvUI's faded one for "Transparent", the frame's own alpha
@@ -81,8 +99,8 @@ end
 local function apply(frame)
     local info = skinned[frame]
     -- Outside the HUD, ElvUI's own style whatever the setting.
-    local alpha = info.hud and Skin.Alpha() or nil
-    local transparent = info.hud and Skin.Transparent()
+    local alpha = Skin.Alpha(info.hud)
+    local transparent = Skin.Transparent(info.hud)
     info.current = (transparent or (alpha and info.inner)) and NONE or info.template
     -- ElvUI's SetTemplate takes this alpha over the template's.
     frame.customBackdropAlpha = not info.inner and alpha or nil
@@ -123,14 +141,15 @@ end
 ---@param template string "Default" or "Transparent"
 ---@param force boolean? ElvUI's background colour over the owner's
 ---@param inner boolean? nested in a window: no backdrop in the translucent style
----@param hud boolean? part of the HUD: follows the see-through styles; else always ElvUI's style
+---@param hud boolean|string? part of the HUD (true, or Skin.STEPS for the active steps): follows
+---the see-through styles; else always ElvUI's style
 function Skin.Backdrop(frame, template, force, inner, hud)
     if skinned[frame] then return end
     skinned[frame] = {
         template = template,
         force = not not force,
         inner = not not inner,
-        hud = not not hud,
+        hud = hud or false,
         current = template,
     }
     apply(frame)
@@ -235,8 +254,7 @@ end
 ---A shadow once made stays in its variant's look.
 ---@param frame table
 updateShadow = function(frame)
-    local hud = shadowed[frame]
-    local variant = ns.db().shadow and not (hud and Skin.Transparent()) and Skin.ShadowVariant()
+    local variant = ns.db().shadow and not Skin.Transparent(shadowed[frame]) and Skin.ShadowVariant()
     if not variant then
         if frame.shadow then frame.shadow:Hide() end
         return
@@ -257,9 +275,9 @@ end
 ---Gives a window a shadow, as the ElvUI edit in use puts one round the frames it skins, and keeps
 ---it following the plugin's shadow switch.
 ---@param frame table
----@param hud boolean? part of the HUD: no shadow in the transparent style
+---@param hud boolean|string? part of the HUD (true or Skin.STEPS): no shadow in the transparent style
 function Skin.Shadow(frame, hud)
-    shadowed[frame] = not not hud
+    shadowed[frame] = hud or false
     updateShadow(frame)
 end
 

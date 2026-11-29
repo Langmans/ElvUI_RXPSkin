@@ -85,6 +85,7 @@ ElvUI = nil
 ---@field nameColors boolean a step's mobs, NPCs and items coloured in its text
 ---@field shadow boolean Eltruism's or WindTools' shadow round the skinned windows
 ---@field style string one of Skin.styles: "elvui", "translucent" or "transparent"
+---@field stepStyle string RestedXP's active steps: one of Skin.styles, or Skin.SAME for the style's
 ---@field alpha number the translucent style's backdrop alpha, 0 to 1
 ---@field fonts boolean the chosen font on the skinned windows' text
 ---@field fontFromElvUI boolean ElvUI's general font and style instead of the three below
@@ -190,10 +191,24 @@ ElvUI = nil
 ---@field scroll {scrollbar: Slider, scrollbg: Texture, UpdateSubTheme: fun(self: table)}
 ---@field SetRows fun(self: RXPGuidesV2Steps, rows: table[], force: boolean?, scrollToActive: boolean?)
 
+---A v2 active step (RXPV2ActiveStepItem): a card with a title tab, each with RestedXP's own
+---backdrop of textures, drawn again by UpdateSubTheme.
+---@class RXPGuidesV2ActiveStep
+---@field card Frame
+---@field title Frame
+---@field UpdateSubTheme fun(self: RXPGuidesV2ActiveStep, payload: table?)
+
+---The player's v2 active steps (an RXPV2ActiveStepsFrame AceGUI container): its items, and
+---LayoutFinished, called after each layout.
+---@class RXPGuidesV2ActiveSteps
+---@field children RXPGuidesV2ActiveStep[]
+---@field LayoutFinished fun(self: RXPGuidesV2ActiveSteps, width: number?, height: number?)
+
 ---RestedXP's v2 interface object (addon.v2).
 ---@class RXPGuidesV2
 ---@field themes table<string, RXPGuidesThemeV2>
----@field state? {guideWindow: RXPGuidesV2Window?}
+---@field state? {guideWindow: RXPGuidesV2Window?, player: table<string, {activeStepFrame: RXPGuidesV2ActiveSteps?}>}
+---@field GetActiveStepsFrame fun(self: RXPGuidesV2, player: string): RXPGuidesV2ActiveSteps? the player's, made on first call
 ---@field IsEnabled fun(self: RXPGuidesV2): boolean
 ---@field ConvertThemes fun(self: RXPGuidesV2)
 ---@field GetGuideWindow fun(self: RXPGuidesV2): RXPGuidesV2Window? makes the guide window on first call
@@ -208,6 +223,7 @@ ElvUI = nil
 ---@field colors {bottomFrameBG: number[]} the active theme's colours, read by LoadActiveTheme
 ---@field GetGuideProgress fun(): number? the step the guide stands at; nil without a guide
 ---@field v2 RXPGuidesV2
+---@field player {name: string} the player's character
 ---@field ui {v2: {SetFrameBackdropShown: fun(self: table, frame: table, shown: boolean)}}
 ---@field targeting {activeTargetWindow: RXPGuidesMiniFrame?}
 ---@field RXPFrame RXPGuidesFrame
@@ -291,13 +307,16 @@ WindTools = nil
 
 ---Skin.lua.
 ---@class ElvUIRXPSkinSkin
----@field Backdrop fun(frame: table, template: string, force: boolean?, inner: boolean?, hud: boolean?)
----@field styles {elvui: string, translucent: string, transparent: string} the looks the plugin offers
----@field Alpha fun(): number? the current style's backdrop alpha, nil in ElvUI's own
----@field Transparent fun(): boolean the transparent style is on
+---@field Backdrop fun(frame: table, template: string, force: boolean?, inner: boolean?, hud: (boolean|string)?)
+---@field styles table<string, string> the looks the plugin offers: elvui, translucent, transparent
+---@field SAME string the step style that is the plugin's style
+---@field STEPS string the `hud` value of RestedXP's active steps, which follow the step style
+---@field StyleOf fun(hud: (boolean|string)?): string the style a frame follows
+---@field Alpha fun(hud: (boolean|string)?): number? a style's backdrop alpha, nil in ElvUI's own
+---@field Transparent fun(hud: (boolean|string)?): boolean that style is the transparent one
 ---@field Refresh fun()
 ---@field Widgets fun(frame: table)
----@field Shadow fun(frame: table, hud: boolean?)
+---@field Shadow fun(frame: table, hud: (boolean|string)?)
 ---@field shadows {eltruism: string, windtools: string} the shadow variants
 ---@field ShadowVariant fun(): string?
 ---@field ShadowAddonLoaded fun(): boolean

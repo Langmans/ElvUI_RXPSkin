@@ -1012,7 +1012,36 @@ function LoadRXPForClient(client, opts)
     ---UI\V2\Core.lua's GetGuideWindow: the v2 guide window, an RXPV2GuideWindow AceGUI widget made on
     ---first call. Its UpdateSubTheme puts RestedXP's own backdrops on the header, guide name and step
     ---list frame again, its banner, logo and buttons' art, and draws its step list again.
-    rxp.v2.state = {}
+    rxp.v2.state = { player = {} }
+    rxp.player = { name = "Tester" }
+    ---UI\V2\Core.lua's GetActiveStepsFrame: the player's RXPV2ActiveStepsFrame container, made on
+    ---first call and kept in the state; AceGUI calls its LayoutFinished after laying its children out.
+    function rxp.v2:GetActiveStepsFrame(player)
+        local state = self.state.player[player] or {}
+        self.state.player[player] = state
+        if state.activeStepFrame then return state.activeStepFrame end
+        local container = { frame = Frame("Frame", "RXPActiveStepsFrame" .. player, RXPFrame), children = {} }
+        function container.LayoutFinished() end
+        state.activeStepFrame = container
+        return container
+    end
+    ---An RXPV2ActiveStepItem added to the container and laid out: a card with a title tab, each with
+    ---RestedXP's own backdrop and shadow, drawn again by its UpdateSubTheme.
+    function client:V2ActiveStep()
+        local container = rxp.v2:GetActiveStepsFrame(rxp.player.name)
+        local frame = Frame("Frame", nil, container.frame, "BackdropTemplate")
+        local card = Frame("Frame", nil, frame, "BackdropTemplate")
+        local item = { frame = frame, card = card, title = Frame("Frame", nil, card, "BackdropTemplate") }
+        item.UpdateTheme = updateTheme
+        function item:UpdateSubTheme()
+            applyBackdrop(self.card)
+            applyBackdrop(self.title)
+        end
+        item:UpdateTheme()
+        container.children[#container.children + 1] = item
+        container:LayoutFinished()
+        return item
+    end
     function rxp.v2:GetGuideWindow()
         if self.state.guideWindow then return self.state.guideWindow end
         local frame = Frame("Frame", nil, UIParent, "BackdropTemplate")

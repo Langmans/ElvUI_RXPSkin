@@ -47,6 +47,7 @@ describe("the plugin", function()
             nameColors = true,
             shadow = true,
             style = "elvui",
+            stepStyle = "same",
             alpha = 0.5,
             -- ElvUI's general font and its style (OUTLINE here), without a shadow.
             fonts = true,
@@ -516,6 +517,27 @@ describe("RestedXP Guides", function()
         assert.equals(1, bar:GetAlpha())
     end)
 
+    it("skins RestedXP's v2 active steps as they come: card and title, not RestedXP's border", function()
+        local client = NewClient({ v2 = true, eltruism = true })
+        local first = client:V2ActiveStep()
+        local second = client:V2ActiveStep()
+        for _, item in ipairs({ first, second }) do
+            for _ = 1, 2 do
+                assert.equals("Transparent", item.card.template)
+                assert.equals("Transparent", item.title.template)
+                assert.is_table(item.card.shadow)
+                for _, part in ipairs({ item.card, item.title }) do
+                    assert.is_false(part.rxpBackground:IsShown())
+                    assert.is_false(part.rxpBorder:IsShown())
+                    assert.is_false(part.rxpShadow:IsShown())
+                end
+                item:UpdateTheme()
+            end
+        end
+        -- Laid out again: each item skinned once.
+        client.rxp.v2:GetActiveStepsFrame("Tester"):LayoutFinished()
+    end)
+
     it("leaves no shadow of the v1 window behind with v2 on", function()
         -- RXPFrame stays shown under v2; only its parts are hidden.
         local client = NewClient()
@@ -910,6 +932,37 @@ describe("the translucent style", function()
         _G.ElvUI_RXPSkin:Configure({ style = "glass", alpha = 2 })
         assert.equals("translucent", client:Db().style)
         assert.equals(0.25, client:Db().alpha)
+    end)
+end)
+
+describe("the step style", function()
+    it("gives the active steps a style of their own, or the plugin's", function()
+        local client = NewClient({ v2 = true, db = { style = "transparent", stepStyle = "elvui" } })
+        local rxp = client.rxp
+        rxp.SetStep(1)
+        local v1 = rxp.RXPFrame.CurrentStepFrame.framePool[1]
+        local v2 = client:V2ActiveStep()
+        -- The steps framed while the rest stays transparent.
+        assert.equals("Transparent", v1.template)
+        assert.equals("Transparent", v2.card.template)
+        assert.equals("NoBackdrop", rxp.RXPFrame.BottomFrame.template)
+        client:Set("stepStyle", "translucent")
+        assert.equals(0.5, v2.card.customBackdropAlpha)
+        assert.equals("NoBackdrop", v2.title.template)
+        -- "Same as Style": the plugin's style again.
+        client:Set("stepStyle", "same")
+        assert.equals("NoBackdrop", v1.template)
+        assert.equals("NoBackdrop", v2.card.template)
+        assert.same({}, client.popups)
+    end)
+
+    it("is the plugin's style by default, and Configure takes it", function()
+        local client = NewClient()
+        assert.equals("same", client:Db().stepStyle)
+        _G.ElvUI_RXPSkin:Configure({ stepStyle = "transparent" })
+        assert.equals("transparent", client:Db().stepStyle)
+        _G.ElvUI_RXPSkin:Configure({ stepStyle = "bogus" })
+        assert.equals("transparent", client:Db().stepStyle)
     end)
 end)
 

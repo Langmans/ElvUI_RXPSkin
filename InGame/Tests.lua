@@ -221,7 +221,16 @@ function Tests:RestedXPHasWhatTheSkinUses()
         IsTrue(isFunction(window.UpdateSubTheme))
     end
     -- The v2 guide window, made on first use, and the parts of it the skin takes.
-    IsTrue(isFunction(rxp.v2.GetGuideWindow))
+    IsTrue(isFunction(rxp.v2.GetGuideWindow) and isFunction(rxp.v2.GetActiveStepsFrame))
+    Exists(rxp.player.name)
+    -- The v2 active steps, once made: items with a card and a title tab.
+    local playerState = rxp.v2.state and rxp.v2.state.player[rxp.player.name]
+    local active = playerState and playerState.activeStepFrame
+    if active then
+        IsTrue(isFunction(active.LayoutFinished) and type(active.children) == "table")
+        local first = active.children[1]
+        if first and first.card then Exists(first.title and first.UpdateSubTheme) end
+    end
     local v2 = rxp.v2.state and rxp.v2.state.guideWindow
     if v2 then
         Exists(v2.upperFrame and v2.guideNameFrame and v2.guideStepsFrame and v2.header)

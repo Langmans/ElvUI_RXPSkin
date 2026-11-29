@@ -1,5 +1,5 @@
 -- The plugin's page in ElvUI's options (/ec > RXP Skin): a switch per addon, RestedXP's banners,
--- the shadows, the style with its alpha, and the fonts, read and written by key in the profile.
+-- the shadows, the style, the active steps' own style and the alpha, and the fonts, read and written by key in the profile.
 -- Switching a skin or the fonts off asks for a reload, which is what takes it off; everything else
 -- applies at once.
 
@@ -46,10 +46,11 @@ local function noShadow()
     return not ns.Skin.ShadowAddonLoaded()
 end
 
----The alpha slider does something only in the translucent style.
+---The alpha slider does something only when the style or the step style is the translucent one.
 ---@return boolean
 local function notTranslucent()
-    return ns.db().style ~= ns.Skin.styles.translucent
+    local translucent = ns.Skin.styles.translucent
+    return ns.Skin.StyleOf(true) ~= translucent and ns.Skin.StyleOf(ns.Skin.STEPS) ~= translucent
 end
 
 ---@return boolean
@@ -77,14 +78,20 @@ function ns.InsertOptions()
     args.markSteps.disabled = rxpOff
     args.nameColors.disabled = rxpOff
     args.shadow.disabled = noShadow
+    ---@type table<string, string>
     local styles = {
         [ns.Skin.styles.elvui] = L.STYLE_ELVUI,
         [ns.Skin.styles.translucent] = L.STYLE_TRANSLUCENT,
         [ns.Skin.styles.transparent] = L.STYLE_TRANSPARENT,
     }
     args.style = ACH:Select(L.STYLE, L.STYLE_DESC, 10, styles)
+    local stepStyles = { [ns.Skin.SAME] = L.STEP_STYLE_SAME }
+    for key, label in pairs(styles) do
+        stepStyles[key] = label
+    end
+    args.stepStyle = ACH:Select(L.STEP_STYLE, L.STEP_STYLE_DESC, 11, stepStyles, nil, nil, nil, nil, rxpOff)
     local range = { min = 0, max = 1, step = 0.05, isPercent = true }
-    args.alpha = ACH:Range(L.ALPHA, L.ALPHA_DESC, 11, range, nil, nil, nil, notTranslucent)
+    args.alpha = ACH:Range(L.ALPHA, L.ALPHA_DESC, 12, range, nil, nil, nil, notTranslucent)
     -- The fonts, below the styles.
     args.fonts.order = 20
     args.fontFromElvUI = ACH:Toggle(L.FONT_FROM_ELVUI, L.FONT_FROM_ELVUI_DESC, 21, nil, nil, "full", nil, nil, fontsOff)

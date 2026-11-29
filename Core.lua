@@ -38,6 +38,8 @@ P[NAME] = {
     nameColors = true,
     shadow = true,
     style = "elvui",
+    -- RestedXP's active steps: "same" as the style, or a style of their own.
+    stepStyle = "same",
     alpha = 0.5,
     fonts = true,
     -- ElvUI's general font and style from the profile, followed when they change; the three below
@@ -128,7 +130,8 @@ _G[NAME] = API
 
 ---Sets the plugin up as its installer would, and counts as the installer having run.
 ---`settings` holds booleans by the option keys (restedxp, loreward, navigator, waymark, hideArt,
----shadow, fonts, fontFromElvUI, fontShadow), `style` ("elvui", "translucent" or "transparent"), `alpha` (0 to 1,
+---shadow, fonts, fontFromElvUI, fontShadow), `style` ("elvui", "translucent" or "transparent"),
+---`stepStyle` (one of those, or "same" for the style's), `alpha` (0 to 1,
 ---the translucent backdrop's), `font` (a SharedMedia font name) and `fontStyle` (an outline from
 ---ElvUI's font styles, not a "SHADOW..." one); anything else, or a value out of range, is ignored.
 ---`rxpTheme = true` also puts RestedXP Guides on the ElvUI theme.
@@ -143,6 +146,8 @@ function API:Configure(settings)
         if type(settings[key]) == "boolean" then db[key] = settings[key] end
     end
     if ns.Skin.styles[settings.style] then db.style = settings.style end
+    local step = settings.stepStyle ---@type string?
+    if ns.Skin.styles[step] or step == ns.Skin.SAME then db.stepStyle = step end
     local alpha = type(settings.alpha) == "number" and tonumber(settings.alpha) or nil
     if alpha and alpha >= 0 and alpha <= 1 then db.alpha = alpha end
     if type(settings.font) == "string" and settings.font ~= "" then db.font = settings.font end
