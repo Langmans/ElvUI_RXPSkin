@@ -215,7 +215,8 @@ function Tests:RestedXPHasWhatTheSkinUses()
     -- the UpdateSubTheme the skin follows.
     local window = rxp.targeting and rxp.targeting.activeTargetWindow
     if window then
-        AreEqual(_G.RXPTargetFrame, window.frame)
+        -- The same frame: AreEqual compares tables key by key and frames point at each other.
+        IsTrue(_G.RXPTargetFrame == window.frame)
         Exists(window.title)
         IsTrue(isFunction(window.UpdateSubTheme))
     end

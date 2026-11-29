@@ -14,8 +14,24 @@ local function FakeWoWUnit()
             })
         end,
     })
+    ---WoWUnit's Difference: two tables are compared key by key, recursively, even the same table
+    ---(so frames, which point at each other, recurse without end, as in the game).
+    local function differ(a, b)
+        if type(a) == "table" and type(b) == "table" then
+            for key, value in pairs(a) do
+                if differ(value, b[key]) then return true end
+            end
+            for key in pairs(b) do
+                if a[key] == nil then return true end
+            end
+            return false
+        end
+        return a ~= b
+    end
     function unit.AreEqual(expected, actual)
-        if expected ~= actual then error(("expected %s, got %s"):format(tostring(expected), tostring(actual)), 2) end
+        if differ(expected, actual) then
+            error(("expected %s, got %s"):format(tostring(expected), tostring(actual)), 2)
+        end
     end
     function unit.IsTrue(value)
         if not value then error("expected true", 2) end
@@ -44,7 +60,9 @@ describe("the in-game tests", function()
         for _, opts in ipairs(setups) do
             local unit = FakeWoWUnit()
             _G.WoWUnit = unit
-            NewClient(opts)
+            local client = NewClient(opts)
+            -- With RestedXP, its Active Targets window built, as it is in the game after a while.
+            if client.rxp then client:RXPTargetFrame() end
             local groups = unit.groups
             assert.are.equal(1, #groups)
             assert.are.equal("ElvUI_RXPSkin", groups[1].name)
