@@ -198,6 +198,7 @@ local function skinV2()
     end
     hooksecurefunc(window, "UpdateSubTheme", v2Theme)
     v2Theme(window)
+    R.skinV2List(window.guideSteps)
     ns.Fonts.Watch(window.frame)
 end
 
@@ -273,6 +274,57 @@ local function markSteps()
     end
 end
 
+-- The v2 list's rows already given ElvUI's template; AceGUI pools them. Weak keys.
+---@type table<table, true>
+local skinnedItems = setmetatable({}, { __mode = "k" })
+
+---A row of the v2 step list after RestedXP's SetRow: its own backdrop and shadow (on the row and
+---its number box) hidden for ElvUI's template, and the marks as on the v1 list. With the switch
+---off, the alpha and number colour SetRow gave it stay.
+---@param item RXPGuidesV2StepItem
+local function v2Row(item)
+    local frame = item.frame
+    if not skinnedItems[item] then
+        skinnedItems[item] = true
+        Skin.Backdrop(frame, "Default", true, true, HUD)
+        Skin.Backdrop(item.numberFrame, "Default", true, true, HUD)
+    end
+    rxp.ui.v2:SetFrameBackdropShown(frame, false)
+    rxp.ui.v2:SetFrameBackdropShown(item.numberFrame, false)
+    local row = item.row
+    if not row then return end
+    local on = ns.db().markSteps
+    local current = row.current == true
+    local value = E.media.rgbvaluecolor
+    local accent = R.accentOf(frame)
+    accent:SetColorTexture(value.r, value.g, value.b, 1)
+    accent:SetShown(on and current)
+    if not on then return end
+    frame:SetAlpha(current and CURRENT or row.complete and DONE or AHEAD)
+    if current then item.number:SetTextColor(value.r, value.g, value.b) end
+end
+
+---Every row of the v2 step list, after RestedXP's SetRows (which its theme updates call too).
+---@param steps RXPGuidesV2Steps
+local function v2Rows(steps)
+    for _, item in pairs(steps.items) do
+        v2Row(item)
+    end
+end
+
+---The v2 window's step list: its rows, and ElvUI's scroll bar, whose art RestedXP's
+---UpdateSubTheme no longer sets.
+---@param steps RXPGuidesV2Steps
+function R.skinV2List(steps)
+    hooksecurefunc(steps, "SetRows", v2Rows)
+    v2Rows(steps)
+    local scroll = steps.scroll
+    S:HandleScrollBar(scroll.scrollbar)
+    scroll.scrollbg:Hide()
+    scroll.UpdateSubTheme = function() end
+    scroll.scrollbar:SetAlpha(ns.db().scrollHover and 0 or 1)
+end
+
 ---The step list's scroll bar in ElvUI's style. RestedXP's UpdateScrollBar does nothing but put
 ---the theme's arrows and knob on it, on every render, through the RXPFrame table; it is replaced
 ---so ElvUI's stay.
@@ -294,10 +346,10 @@ local function hoverScroll(_, elapsed)
     since = since + elapsed
     if since < HOVER_EVERY then return end
     since = 0
-    local now = rxp.RXPFrame:IsMouseOver()
+    local window, bar = R.scrollParts()
+    local now = window:IsMouseOver()
     if now == over then return end
     over = now
-    local bar = rxp.RXPFrame.ScrollFrame.ScrollBar
     if now then
         E:UIFrameFadeIn(bar, FADE_IN, bar:GetAlpha(), 1)
     else
@@ -312,6 +364,17 @@ local function scrollMode()
     if driver then driver:SetShown(on) end
     over = false
     rxp.RXPFrame.ScrollFrame.ScrollBar:SetAlpha(on and 0 or 1)
+    local window = R.v2Window
+    if window then window.guideSteps.scroll.scrollbar:SetAlpha(on and 0 or 1) end
+end
+
+---The guide window the pointer is looked for over, and its step list's scroll bar: the v2
+---window's under the v2 interface, else the v1 window's.
+---@return Frame window, Slider bar
+function R.scrollParts()
+    local window = R.v2Window
+    if window and rxp.v2:IsEnabled() then return window.frame, window.guideSteps.scroll.scrollbar end
+    return rxp.RXPFrame, rxp.RXPFrame.ScrollFrame.ScrollBar
 end
 
 ---Hides RestedXP's own backdrop pieces of the Active Targets window, which its UpdateSubTheme
@@ -403,6 +466,9 @@ function R:Update()
     elseif rxp.currentGuide then
         rxp.RXPFrame.BottomFrame.UpdateFrame()
     end
+    -- The v2 list drawn again with force: RestedXP's alpha and number colours, then the marks.
+    local steps = R.v2Window and R.v2Window.guideSteps
+    if steps and steps.rows then steps:SetRows(steps.rows, true) end
     if active() then redraw() end
 end
 

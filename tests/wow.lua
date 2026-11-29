@@ -931,9 +931,6 @@ function LoadRXPForClient(client, opts)
         end
         return button
     end
-    ---UI\V2\Core.lua's GetGuideWindow: the v2 guide window, an RXPV2GuideWindow AceGUI widget made on
-    ---first call. Its UpdateSubTheme puts RestedXP's own backdrops on the header, guide name and step
-    ---list frame again, and its banner, logo and buttons' art.
     ---UI\V2\Core.lua's DisableLegacyGuideWindow, run when v2 is on: the v1 window's parts hidden,
     ---RXPFrame itself left shown (the v2 window follows its OnShow and OnHide).
     function rxp.v2:DisableLegacyGuideWindow()
@@ -941,6 +938,77 @@ function LoadRXPForClient(client, opts)
             RXPFrame[key]:Hide()
         end
     end
+    -- The v2 theme's colours the step list reads: the current step's number, the others'.
+    local TITLE, INACTIVE = { 1, 0.82, 0 }, { 0.5, 0.5, 0.5 }
+    ---An RXPV2GuideStepsItem: a step of the v2 list, a button with RestedXP's backdrop and shadow and
+    ---a number box; SetRow sets its alpha (finished at half) and its number's colour.
+    ---@param parent table
+    local function stepItem(parent)
+        local frame = Frame("Button", nil, parent, "BackdropTemplate")
+        local numberFrame = Frame("Frame", nil, frame, "BackdropTemplate")
+        local number = numberFrame:CreateFontString()
+        function number:SetTextColor(r, g, b)
+            self.color = { r, g, b }
+        end
+        local item = { frame = frame, numberFrame = numberFrame, number = number }
+        function item:SetRow(row, force)
+            local previous = self.row
+            local changed = force
+                or not previous
+                or previous.complete ~= row.complete
+                or previous.current ~= row.current
+            self.row = row
+            frame:SetShown(not row.hidden)
+            if force or not previous then
+                applyBackdrop(frame)
+                applyBackdrop(numberFrame)
+            end
+            if changed then
+                frame:SetAlpha(row.complete and 0.5 or 1)
+                number:SetTextColor(unpack(row.current and TITLE or INACTIVE))
+            end
+        end
+        return item
+    end
+    ---An RXPV2ScrollFrame's bar: a slider of RXPV2ScrollBarTemplate, its background a texture; the
+    ---widget's UpdateSubTheme tints its thumb and buttons.
+    ---@param parent table
+    local function v2Scroll(parent)
+        local frame = Frame("Frame", nil, parent)
+        local bar = Frame("Slider", nil, frame)
+        bar.ScrollUpButton = Frame("Button", nil, bar)
+        bar.ScrollDownButton = Frame("Button", nil, bar)
+        bar.ThumbTexture = bar:CreateTexture()
+        local scroll = { frame = frame, scrollbar = bar, scrollbg = bar:CreateTexture(), themed = 0 }
+        function scroll:UpdateSubTheme()
+            self.themed = self.themed + 1
+            self.scrollbg:SetColorTexture(0.1, 0.1, 0.1, 1)
+        end
+        return scroll
+    end
+    ---An RXPV2GuideSteps widget: SetRows makes or reuses an item per shown row (the rows from
+    ---BuildGuideStepsSnapshot), drawn again with force on every theme update.
+    ---@param parent table
+    local function guideSteps(parent)
+        local steps = { scroll = v2Scroll(parent), items = {} }
+        steps.frame = steps.scroll.frame
+        function steps:SetRows(rows, force)
+            self.rows = rows
+            for index, row in ipairs(rows) do
+                local item = self.items[index] or stepItem(self.frame)
+                self.items[index] = item
+                item:SetRow(row, force)
+            end
+        end
+        function steps:UpdateSubTheme()
+            self.scroll:UpdateSubTheme()
+            if self.rows then self:SetRows(self.rows, true) end
+        end
+        return steps
+    end
+    ---UI\V2\Core.lua's GetGuideWindow: the v2 guide window, an RXPV2GuideWindow AceGUI widget made on
+    ---first call. Its UpdateSubTheme puts RestedXP's own backdrops on the header, guide name and step
+    ---list frame again, its banner, logo and buttons' art, and draws its step list again.
     rxp.v2.state = {}
     function rxp.v2:GetGuideWindow()
         if self.state.guideWindow then return self.state.guideWindow end
@@ -963,6 +1031,7 @@ function LoadRXPForClient(client, opts)
             guideSelectButton = iconButton(guideNameFrame),
             footer = footer,
             footerBackground = footer:CreateTexture(),
+            guideSteps = guideSteps(guideStepsFrame),
             UpdateTheme = updateTheme,
         }
         function window:UpdateSubTheme()
@@ -975,6 +1044,7 @@ function LoadRXPForClient(client, opts)
             self.classIcon:Show()
             self.settingsButton:SetNormalTexture("rxp-settings")
             self.guideSelectButton:SetNormalTexture("rxp-guides")
+            self.guideSteps:UpdateSubTheme()
         end
         self.state.guideWindow = window
         window:UpdateTheme()

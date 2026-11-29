@@ -228,6 +228,12 @@ function Tests:RestedXPHasWhatTheSkinUses()
         Exists(v2.banner and v2.iconLogo and v2.classIcon and v2.footerBackground)
         Exists(v2.settingsButton:GetNormalTexture() and v2.guideSelectButton:GetNormalTexture())
         IsTrue(isFunction(v2.UpdateSubTheme))
+        -- Its step list: rows by index, SetRows, and the scroll frame's bar and background.
+        local steps = v2.guideSteps
+        IsTrue(isFunction(steps.SetRows) and type(steps.items) == "table")
+        Exists(steps.scroll.scrollbar and steps.scroll.scrollbg)
+        local _, item = next(steps.items)
+        if item then Exists(item.frame and item.numberFrame and item.number) end
     end
     if ns.db().restedxp then Exists(rxp.themes[ns.RestedXP.THEME]) end
 end

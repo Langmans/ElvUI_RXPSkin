@@ -450,6 +450,72 @@ describe("RestedXP Guides", function()
         assert.equals(window, client.rxp.v2:GetGuideWindow())
     end)
 
+    ---The v2 window with a guide in its step list: step 1 finished, 2 current, 3 ahead, 4 hidden.
+    ---@param client table
+    ---@return table window, table[] items
+    local function v2List(client)
+        local window = client.rxp.v2:GetGuideWindow()
+        window.guideSteps:SetRows({
+            { index = 1, complete = true },
+            { index = 2, current = true },
+            { index = 3 },
+            { index = 4, hidden = true },
+        })
+        return window, window.guideSteps.items
+    end
+
+    it("skins the v2 step list's rows: ElvUI's backdrop, not RestedXP's border and shadow", function()
+        local client = NewClient({ v2 = true })
+        local window, items = v2List(client)
+        for _ = 1, 2 do
+            for _, part in ipairs({ items[1].frame, items[1].numberFrame, items[3].frame }) do
+                assert.equals("Default", part.template)
+                assert.is_false(part.rxpBackground:IsShown())
+                assert.is_false(part.rxpBorder:IsShown())
+                assert.is_false(part.rxpShadow:IsShown())
+            end
+            window:UpdateTheme()
+        end
+    end)
+
+    it("marks the current step in the v2 list and dims the finished ones, or leaves it to RestedXP", function()
+        local client = NewClient({ v2 = true })
+        local window, items = v2List(client)
+        local value = client.E.media.rgbvaluecolor
+        local accentOf = client.ns.RestedXP.accentOf
+        for _ = 1, 2 do
+            assert.same(
+                { 0.35, 1, 0.8 },
+                { items[1].frame:GetAlpha(), items[2].frame:GetAlpha(), items[3].frame:GetAlpha() }
+            )
+            assert.is_true(accentOf(items[2].frame):IsShown())
+            assert.is_false(accentOf(items[3].frame):IsShown())
+            assert.same({ value.r, value.g, value.b }, items[2].number.color)
+            window:UpdateTheme()
+        end
+        client:Set("markSteps", false)
+        assert.same({ 0.5, 1, 1 }, { items[1].frame:GetAlpha(), items[2].frame:GetAlpha(), items[3].frame:GetAlpha() })
+        assert.is_false(accentOf(items[2].frame):IsShown())
+        assert.same({ 1, 0.82, 0 }, items[2].number.color)
+        assert.same({}, client.popups)
+    end)
+
+    it("gives the v2 step list ElvUI's scroll bar, shown on hover", function()
+        local client = NewClient({ v2 = true })
+        local window = client.rxp.v2:GetGuideWindow()
+        local scroll = window.guideSteps.scroll
+        local bar = scroll.scrollbar
+        assert.equals("ScrollBar", bar.handled)
+        assert.is_false(scroll.scrollbg:IsShown())
+        -- RestedXP no longer puts its own art on it.
+        local themed = scroll.themed
+        window:UpdateTheme()
+        assert.equals(themed, scroll.themed)
+        assert.equals(0, bar:GetAlpha())
+        client:Set("scrollHover", false)
+        assert.equals(1, bar:GetAlpha())
+    end)
+
     it("leaves no shadow of the v1 window behind with v2 on", function()
         -- RXPFrame stays shown under v2; only its parts are hidden.
         local client = NewClient()

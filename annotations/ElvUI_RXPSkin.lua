@@ -171,8 +171,24 @@ ElvUI = nil
 ---@field settingsButton Button
 ---@field guideSelectButton Button
 ---@field footerBackground Texture
+---@field guideSteps RXPGuidesV2Steps
 ---@field UpdateTheme fun(self: RXPGuidesV2Window, payload: table?)
 ---@field UpdateSubTheme fun(self: RXPGuidesV2Window, payload: table?)
+
+---A row of the v2 step list (RXPV2GuideStepsItem): its button, number box and the row it shows.
+---@class RXPGuidesV2StepItem
+---@field frame Button
+---@field numberFrame Frame
+---@field number FontString
+---@field row? {index: number, current: boolean?, complete: boolean?, hidden: boolean?}
+
+---The v2 step list (RXPV2GuideSteps): its rows by index, made or reused by SetRows, and the scroll
+---frame (RXPV2ScrollFrame) they are in.
+---@class RXPGuidesV2Steps
+---@field items table<number, RXPGuidesV2StepItem>
+---@field rows? table[] the rows last set
+---@field scroll {scrollbar: Slider, scrollbg: Texture, UpdateSubTheme: fun(self: table)}
+---@field SetRows fun(self: RXPGuidesV2Steps, rows: table[], force: boolean?, scrollToActive: boolean?)
 
 ---RestedXP's v2 interface object (addon.v2).
 ---@class RXPGuidesV2
