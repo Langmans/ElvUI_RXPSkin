@@ -75,9 +75,14 @@ local function fixV2()
     copy.edge.edgeFile, copy.edge.edgeSize = E.media.blankTex, E.mult
 end
 
----RestedXP reads its theme again and redraws its windows; its menu is left as it is.
+---RestedXP reads its theme again and redraws its windows; its menu is left as it is, and so is
+---the guide: loading it again rebuilds the step list, with quest names waiting on the server.
+---The list's rows took their colour when the guide loaded, so they get the new one here.
 local function redraw()
-    rxp:UpdateTheme(true)
+    rxp:UpdateTheme(true, true)
+    for _, row in ipairs(rxp.RXPFrame.ScrollChild.framePool) do
+        row:SetBackdropColor(unpack(rxp.colors.bottomFrameBG))
+    end
 end
 
 ---Whether RestedXP's profile has the ElvUI theme.
@@ -163,10 +168,8 @@ local function skinList()
     ns.Fonts.Sweep(rxp.RXPFrame.ScrollChild)
 end
 
--- How bright a row of the step list is: finished, still to do, current. RestedXP's own: all at
--- 66%, the current one at 100%.
+-- How bright a row of the step list is: finished, still to do, current.
 local DONE, AHEAD, CURRENT = 0.35, 0.8, 1
-local RXP_REST = 0.66
 -- The accent bar at the left of each row, made once per row. Weak keys.
 ---@type table<Frame, Texture>
 local accents = setmetatable({}, { __mode = "k" })
@@ -190,7 +193,7 @@ end
 ---Marks the step list: the current step(s) lit with an accent bar and the number in ElvUI's value
 ---colour, finished steps (before the guide's progress) dimmed, the rest a little. RestedXP sets the
 ---rows' alpha again in SetStep and BottomFrame.UpdateFrame; a row it hides (alpha 0, a step above
----your level) stays hidden. With the switch off, RestedXP's own look.
+---your level) stays hidden. With the switch off, the rows' alpha is RestedXP's own.
 local function markSteps()
     local on = ns.db().markSteps
     -- Nothing before a guide is loaded.
@@ -202,15 +205,10 @@ local function markSteps()
         local step = row.step
         if step and row:GetAlpha() > 0 then
             local current = step.active == true
-            local alpha
-            if not on then
-                alpha = current and CURRENT or RXP_REST
-            elseif current then
-                alpha = CURRENT
-            else
-                alpha = (step.completed or step.index < progress) and DONE or AHEAD
+            if on then
+                local done = step.completed or step.index < progress
+                row:SetAlpha(current and CURRENT or done and DONE or AHEAD)
             end
-            row:SetAlpha(alpha)
             local accent = R.accentOf(row)
             accent:SetColorTexture(value.r, value.g, value.b, 1)
             accent:SetShown(on and current)
@@ -339,7 +337,12 @@ function R:Update()
     end
     art()
     scrollMode()
-    markSteps()
+    -- With the switch off RestedXP sets the rows' alpha again; markSteps follows on its hook.
+    if ns.db().markSteps then
+        markSteps()
+    elseif rxp.currentGuide then
+        rxp.RXPFrame.BottomFrame.UpdateFrame()
+    end
     if active() then redraw() end
 end
 

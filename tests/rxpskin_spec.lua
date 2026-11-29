@@ -356,12 +356,24 @@ describe("RestedXP Guides", function()
         local rows = guideAtStep3(client)
         client:Set("markSteps", false)
         assert.same(
-            { 0.66, 0.66, 1, 0.66 },
+            { 0.5, 0.5, 1, 1 },
             { rows[1]:GetAlpha(), rows[2]:GetAlpha(), rows[3]:GetAlpha(), rows[4]:GetAlpha() }
         )
         assert.is_false(client.ns.RestedXP.accentOf(rows[3]):IsShown())
         assert.same({ 1, 1, 1 }, rows[3].number.text.color)
         assert.same({}, client.popups)
+    end)
+
+    it("redraws RestedXP on a change without loading its guide again", function()
+        -- A reload rebuilds the list: quest names wait on the server, some steps hide meanwhile.
+        local client = NewClient({ rxpTheme = "ElvUI" })
+        local rows = guideAtStep3(client)
+        client:Set("scrollHover", false)
+        client.E.media.backdropcolor = { r = 0.3, g = 0.2, b = 0.1 }
+        client.E:UpdateMedia()
+        assert.equals(0, client.rxp.guideReloads)
+        -- The list's rows, coloured when the guide loaded, take the new colour.
+        assert.same({ 0.3, 0.2, 0.1, 1 }, rows[2].backdropColor)
     end)
 
     it("shows the step list's scroll bar only while the pointer is over the guide window", function()

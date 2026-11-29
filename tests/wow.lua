@@ -773,7 +773,7 @@ end
 ---@return table
 function LoadRXPForClient(client, opts)
     local Frame = client.Frame
-    local rxp = { themes = {}, v2 = { themes = {} }, renders = 0 }
+    local rxp = { themes = {}, v2 = { themes = {} }, renders = 0, guideReloads = 0 }
     rxp.settings = { profile = { activeTheme = opts.rxpTheme or "RXP Blue", enableV2Interface = opts.v2 } }
     local blue = {
         name = "RXP Blue",
@@ -915,11 +915,15 @@ function LoadRXPForClient(client, opts)
         return frame, window
     end
     rxp.targeting = {}
-    ---GuideWindow.lua's UpdateTheme: the active theme read again, the window redrawn.
-    function rxp:UpdateTheme()
+    ---GuideWindow.lua's UpdateTheme: the active theme read again, the window redrawn, and the guide
+    ---loaded again (its list rebuilt, quest names not yet known) unless skipGuideReload.
+    ---@param skipMenu boolean?
+    ---@param skipGuideReload boolean?
+    function rxp:UpdateTheme(skipMenu, skipGuideReload)
         self:LoadActiveTheme()
         self.renders = self.renders + 1
         RXPFrame:UpdateTheme()
+        if self.currentGuide and not skipGuideReload then self.guideReloads = self.guideReloads + 1 end
     end
     ---SetStep: the active steps, pooled frames with a number box, backdrops set when the theme changed.
     function rxp.SetStep(n)
@@ -984,11 +988,13 @@ function LoadRXPForClient(client, opts)
     function rxp.GetGuideProgress()
         return rxp.progress
     end
-    ---BottomFrame.UpdateFrame: every shown row at full alpha, a step above the player's level
-    ---(row.hidden here) at 0.
+    ---BottomFrame.UpdateFrame: a finished or passed step at half alpha, the rest at full, a step
+    ---above the player's level (row.hidden here) at 0.
     function RXPFrame.BottomFrame.UpdateFrame()
         for _, row in ipairs(RXPFrame.ScrollChild.framePool) do
-            row:SetAlpha(row.hidden and 0 or 1)
+            local step = row.step
+            local done = step.completed or step.index < (rxp.progress or 0)
+            row:SetAlpha(row.hidden and 0 or done and 0.5 or 1)
         end
     end
 

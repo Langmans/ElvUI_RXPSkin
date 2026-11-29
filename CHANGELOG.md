@@ -23,3 +23,5 @@
 - Mob, NPC and item names coloured in guide text that doesn't tag them.
 - Works with RestedXP Guides v4.11.40, which renamed its theme functions and made Active Targets
   a widget of its own.
+- Changing an option no longer loads RestedXP's guide again (the step list lost its quest names
+  for a while); with "Mark the current step" off the list looks as RestedXP draws it.

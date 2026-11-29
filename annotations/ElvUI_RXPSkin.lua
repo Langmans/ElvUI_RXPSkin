@@ -129,7 +129,7 @@ ElvUI = nil
 ---@field elements? table[] its lines (.mob, .collect, the text and so on)
 
 ---A row of RestedXP's step list (GuideWindow.lua's LoadGuide): its step and its number box.
----@class RXPGuidesListRow : Frame
+---@class RXPGuidesListRow : Frame, BackdropTemplate
 ---@field step? RXPGuidesStep
 ---@field number? {text: FontString}
 
@@ -163,6 +163,7 @@ ElvUI = nil
 ---@field Call fun(label: string?, func: function, ...: any): ...
 ---@field themes table<string, RXPGuidesTheme> the v1 themes by name
 ---@field activeTheme? {textColor: number[]} the theme drawn with now
+---@field colors {bottomFrameBG: number[]} the active theme's colours, read by LoadActiveTheme
 ---@field GetGuideProgress fun(): number? the step the guide stands at; nil without a guide
 ---@field v2 {themes: table<string, RXPGuidesThemeV2>, IsEnabled: fun(self: table): boolean, ConvertThemes: fun(self: table)}
 ---@field ui {v2: {SetFrameBackdropShown: fun(self: table, frame: table, shown: boolean)}}
