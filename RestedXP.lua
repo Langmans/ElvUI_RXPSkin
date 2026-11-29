@@ -222,6 +222,16 @@ end
 
 -- How bright a row of the step list is: finished, still to do, current.
 local DONE, AHEAD, CURRENT = 0.35, 0.8, 1
+
+---The part of the HUD a step list row is in, for its style: the current step, a finished one or
+---one still ahead.
+---@param current boolean
+---@param done boolean?
+---@return string
+function R.partOf(current, done)
+    if current then return Skin.parts.current end
+    return done and Skin.parts.past or Skin.parts.future
+end
 -- The accent bar at the left of each row, made once per row. Weak keys.
 ---@type table<Frame, Texture>
 local accents = setmetatable({}, { __mode = "k" })
@@ -257,10 +267,9 @@ local function markSteps()
         local step = row.step
         if step and row:GetAlpha() > 0 then
             local current = step.active == true
-            if on then
-                local done = step.completed or step.index < progress
-                row:SetAlpha(current and CURRENT or done and DONE or AHEAD)
-            end
+            local done = step.completed or step.index < progress
+            Skin.SetPart(row, R.partOf(current, done))
+            if on then row:SetAlpha(current and CURRENT or done and DONE or AHEAD) end
             local accent = R.accentOf(row)
             accent:SetColorTexture(value.r, value.g, value.b, 1)
             accent:SetShown(on and current)
@@ -296,6 +305,9 @@ local function v2Row(item)
     if not row then return end
     local on = ns.db().markSteps
     local current = row.current == true
+    local part = R.partOf(current, row.complete)
+    Skin.SetPart(frame, part)
+    Skin.SetPart(item.numberFrame, part)
     local value = E.media.rgbvaluecolor
     local accent = R.accentOf(frame)
     accent:SetColorTexture(value.r, value.g, value.b, 1)

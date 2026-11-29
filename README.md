@@ -73,8 +73,11 @@ value out of range; calling it counts as the installer having run. `ShowInstalle
   and the art the same treatment as the v1 window. Its step list (`RXPV2GuideSteps`, hooked
   `SetRows`) has its rows skinned and marked and ElvUI's scroll bar; its active steps
   (`GetActiveStepsFrame`, hooked `LayoutFinished`) each have their card and title tab skinned.
-- **Step style**: the active steps (v1 and v2) are skinned with `hud = Skin.STEPS`; `Skin.StyleOf`
-  gives them the `stepStyle` setting, or the plugin's style while that is "same".
+- **Part styles**: the active steps (v1 and v2) are skinned with `hud = Skin.STEPS`, the step
+  list's rows with one of `Skin.parts` (past, current, future), moved by `Skin.SetPart` each time
+  the marks are drawn. `Skin.StyleOf` gives each its setting (`stepStyle`, `pastStyle`,
+  `currentStyle`, `futureStyle`), or the plugin's style while that is "same". A row with a style
+  of its own is not a part inside the window: translucent gives it a see-through backdrop.
 - **Backdrops** (`Skin.lua`): the addons set their own backdrops again on every redraw. A skinned
   frame keeps a hook on `SetBackdrop` that puts ElvUI's template back. RestedXP's frames keep their
   own background colour, which marks step states; Loreward's get ElvUI's colours forced.

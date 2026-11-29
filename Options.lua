@@ -46,11 +46,23 @@ local function noShadow()
     return not ns.Skin.ShadowAddonLoaded()
 end
 
----The alpha slider does something only when the style or the step style is the translucent one.
+-- The parts of RestedXP with a style of their own, by setting, in ns.PART_STYLES' order.
+local PARTS = {
+    stepStyle = ns.Skin.STEPS,
+    pastStyle = ns.Skin.parts.past,
+    currentStyle = ns.Skin.parts.current,
+    futureStyle = ns.Skin.parts.future,
+}
+
+---The alpha slider does something only when the style, or a part's own, is the translucent one.
 ---@return boolean
 local function notTranslucent()
     local translucent = ns.Skin.styles.translucent
-    return ns.Skin.StyleOf(true) ~= translucent and ns.Skin.StyleOf(ns.Skin.STEPS) ~= translucent
+    if ns.Skin.StyleOf(true) == translucent then return false end
+    for _, part in pairs(PARTS) do
+        if ns.Skin.StyleOf(part) == translucent then return false end
+    end
+    return true
 end
 
 ---@return boolean
@@ -89,9 +101,12 @@ function ns.InsertOptions()
     for key, label in pairs(styles) do
         stepStyles[key] = label
     end
-    args.stepStyle = ACH:Select(L.STEP_STYLE, L.STEP_STYLE_DESC, 11, stepStyles, nil, nil, nil, nil, rxpOff)
+    for i, key in ipairs(ns.PART_STYLES) do
+        local name = L[key:upper()] ---@type string
+        args[key] = ACH:Select(name, L[key:upper() .. "_DESC"], 10 + i, stepStyles, nil, nil, nil, nil, rxpOff)
+    end
     local range = { min = 0, max = 1, step = 0.05, isPercent = true }
-    args.alpha = ACH:Range(L.ALPHA, L.ALPHA_DESC, 12, range, nil, nil, nil, notTranslucent)
+    args.alpha = ACH:Range(L.ALPHA, L.ALPHA_DESC, 15, range, nil, nil, nil, notTranslucent)
     -- The fonts, below the styles.
     args.fonts.order = 20
     args.fontFromElvUI = ACH:Toggle(L.FONT_FROM_ELVUI, L.FONT_FROM_ELVUI_DESC, 21, nil, nil, "full", nil, nil, fontsOff)

@@ -48,6 +48,9 @@ describe("the plugin", function()
             shadow = true,
             style = "elvui",
             stepStyle = "same",
+            pastStyle = "same",
+            currentStyle = "same",
+            futureStyle = "same",
             alpha = 0.5,
             -- ElvUI's general font and its style (OUTLINE here), without a shadow.
             fonts = true,
@@ -958,11 +961,59 @@ describe("the step style", function()
 
     it("is the plugin's style by default, and Configure takes it", function()
         local client = NewClient()
-        assert.equals("same", client:Db().stepStyle)
-        _G.ElvUI_RXPSkin:Configure({ stepStyle = "transparent" })
-        assert.equals("transparent", client:Db().stepStyle)
-        _G.ElvUI_RXPSkin:Configure({ stepStyle = "bogus" })
-        assert.equals("transparent", client:Db().stepStyle)
+        for _, key in ipairs({ "stepStyle", "pastStyle", "currentStyle", "futureStyle" }) do
+            assert.equals("same", client:Db()[key])
+            _G.ElvUI_RXPSkin:Configure({ [key] = "transparent" })
+            assert.equals("transparent", client:Db()[key])
+            _G.ElvUI_RXPSkin:Configure({ [key] = "bogus" })
+            assert.equals("transparent", client:Db()[key])
+        end
+    end)
+
+    -- Finished steps see-through, the current one framed, the ones ahead translucent.
+    local LIST = { pastStyle = "transparent", currentStyle = "elvui", futureStyle = "translucent" }
+
+    it("gives the step list's finished, current and upcoming steps a style each, as the guide moves", function()
+        local client = NewClient({ db = LIST })
+        local rxp = client.rxp
+        rxp:LoadGuide(4)
+        local steps = rxp.currentGuide.steps
+        steps[1].completed = true
+        steps[2].active = true
+        rxp.progress = 2
+        rxp.SetStep(1)
+        local rows = rxp.RXPFrame.ScrollChild.framePool
+        assert.equals("NoBackdrop", rows[1].template)
+        assert.equals("Default", rows[2].template)
+        assert.is_nil(rows[2].customBackdropAlpha)
+        -- A list row with a translucent style of its own gets the see-through backdrop.
+        assert.equals("Default", rows[3].template)
+        assert.equals(0.5, rows[3].customBackdropAlpha)
+        -- On to step 3: step 2 is finished now.
+        steps[2].active, steps[2].completed, steps[3].active = false, true, true
+        rxp.progress = 3
+        rxp.SetStep(1)
+        assert.equals("NoBackdrop", rows[2].template)
+        assert.is_nil(rows[3].customBackdropAlpha)
+        -- Back to "same": the style's, with the list rows as parts inside the window again.
+        client:Set("futureStyle", "same")
+        assert.equals("Default", rows[4].template)
+        client:Set("style", "translucent")
+        assert.equals("NoBackdrop", rows[4].template)
+    end)
+
+    it("styles the v2 list's finished, current and upcoming steps each too", function()
+        local client = NewClient({ v2 = true, db = LIST })
+        local items = client.rxp.v2:GetGuideWindow().guideSteps.items
+        client.rxp.v2:GetGuideWindow().guideSteps:SetRows({
+            { index = 1, complete = true },
+            { index = 2, current = true },
+            { index = 3 },
+        })
+        assert.equals("NoBackdrop", items[1].frame.template)
+        assert.equals("Default", items[2].frame.template)
+        assert.equals(0.5, items[3].frame.customBackdropAlpha)
+        assert.equals(0.5, items[3].numberFrame.customBackdropAlpha)
     end)
 end)
 

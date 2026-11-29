@@ -23,6 +23,16 @@ Skin.SAME = "same"
 -- The HUD's active steps (RestedXP's current steps), which can have a style of their own: the
 -- value of `hud` for them; `true` is the rest of the HUD.
 Skin.STEPS = "steps"
+-- The rows of RestedXP's step list by state, each with a style of its own; a row moves from one
+-- to the next as the guide goes on (Skin.SetPart).
+Skin.parts = { past = "past", current = "current", future = "future" }
+-- The setting that holds each part's style.
+local partSetting = {
+    [Skin.STEPS] = "stepStyle",
+    [Skin.parts.past] = "pastStyle",
+    [Skin.parts.current] = "currentStyle",
+    [Skin.parts.future] = "futureStyle",
+}
 -- ElvUI's template for a frame without backdrop.
 local NONE = "NoBackdrop"
 
@@ -42,15 +52,25 @@ local shadowed = setmetatable({}, { __mode = "k" })
 local windows = setmetatable({}, { __mode = "k" })
 local updateShadow -- with the shadows, below
 
----The style a frame follows: ElvUI's outside the HUD, the step style for the active steps unless
----that is "same", else the plugin's style.
+---The style a part of the HUD has of its own (the active steps', a list row's), nil while it is
+---"same" as the plugin's.
+---@param hud boolean|string?
+---@return string?
+local function ownStyle(hud)
+    local key = partSetting[hud]
+    ---@type string?
+    local style = key and ns.db()[key]
+    if style ~= Skin.SAME then return style end
+    return nil
+end
+
+---The style a frame follows: ElvUI's outside the HUD, its part's own style (the active steps',
+---a list row's) unless that is "same", else the plugin's style.
 ---@param hud boolean|string? what part of the HUD; nil the plugin's style
 ---@return string
 function Skin.StyleOf(hud)
     if hud == false then return Skin.styles.elvui end
-    local db = ns.db()
-    if hud == Skin.STEPS and db.stepStyle ~= Skin.SAME then return db.stepStyle end
-    return db.style
+    return ownStyle(hud) or ns.db().style
 end
 
 ---The backdrop alpha of a style: the plugin's alpha in the translucent style, 0 in the
@@ -101,9 +121,12 @@ local function apply(frame)
     -- Outside the HUD, ElvUI's own style whatever the setting.
     local alpha = Skin.Alpha(info.hud)
     local transparent = Skin.Transparent(info.hud)
-    info.current = (transparent or (alpha and info.inner)) and NONE or info.template
+    -- A list row with a style of its own is not a part inside the window: translucent means a
+    -- see-through backdrop for it, not none.
+    local inner = info.inner and not (Skin.parts[info.hud] and ownStyle(info.hud))
+    info.current = (transparent or (alpha and inner)) and NONE or info.template
     -- ElvUI's SetTemplate takes this alpha over the template's.
-    frame.customBackdropAlpha = not info.inner and alpha or nil
+    frame.customBackdropAlpha = not inner and alpha or nil
     locked[frame] = true
     if info.force or not frame.GetBackdropColor then
         frame:SetTemplate(info.current)
@@ -156,6 +179,17 @@ function Skin.Backdrop(frame, template, force, inner, hud)
     hooksecurefunc(frame, "SetBackdrop", onSetBackdrop)
     hooksecurefunc(frame, "SetBackdropBorderColor", onBorderColor)
     if force then hooksecurefunc(frame, "SetBackdropColor", onBackdropColor) end
+end
+
+---Moves a skinned frame to another part of the HUD (a list row whose step was finished or became
+---current), and puts its template on again when that changed anything.
+---@param frame table
+---@param hud boolean|string
+function Skin.SetPart(frame, hud)
+    local info = skinned[frame]
+    if not info or info.hud == hud then return end
+    info.hud = hud
+    apply(frame)
 end
 
 ---Puts ElvUI's template on every skinned frame again, and the shadows in line with the switch,

@@ -30,5 +30,6 @@
   the step marks, and ElvUI's scroll bar.
 - Widgets a window gains while it stays open (Loreward's Find rows) are skinned too.
 - RestedXP's v2 active steps on ElvUI's backdrop instead of RestedXP's border and shadow.
-- A "Step style" for RestedXP's active steps (v1 and v2): the style's, or one of their own, such
-  as framed steps in a transparent guide window.
+- Styles of their own for RestedXP's active steps and for its step list's finished, current and
+  upcoming steps (v1 and v2): the style's, or another, such as framed steps in a transparent
+  guide window; a row takes its new style as the guide moves on.

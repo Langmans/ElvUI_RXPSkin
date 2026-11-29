@@ -86,6 +86,9 @@ ElvUI = nil
 ---@field shadow boolean Eltruism's or WindTools' shadow round the skinned windows
 ---@field style string one of Skin.styles: "elvui", "translucent" or "transparent"
 ---@field stepStyle string RestedXP's active steps: one of Skin.styles, or Skin.SAME for the style's
+---@field pastStyle string the step list's finished rows: one of Skin.styles, or Skin.SAME
+---@field currentStyle string the step list's current row: one of Skin.styles, or Skin.SAME
+---@field futureStyle string the step list's rows still ahead: one of Skin.styles, or Skin.SAME
 ---@field alpha number the translucent style's backdrop alpha, 0 to 1
 ---@field fonts boolean the chosen font on the skinned windows' text
 ---@field fontFromElvUI boolean ElvUI's general font and style instead of the three below
@@ -311,6 +314,8 @@ WindTools = nil
 ---@field styles table<string, string> the looks the plugin offers: elvui, translucent, transparent
 ---@field SAME string the step style that is the plugin's style
 ---@field STEPS string the `hud` value of RestedXP's active steps, which follow the step style
+---@field parts {past: string, current: string, future: string} the `hud` values of the step list's rows by state
+---@field SetPart fun(frame: table, hud: boolean|string) moves a skinned frame to another part of the HUD
 ---@field StyleOf fun(hud: (boolean|string)?): string the style a frame follows
 ---@field Alpha fun(hud: (boolean|string)?): number? a style's backdrop alpha, nil in ElvUI's own
 ---@field Transparent fun(hud: (boolean|string)?): boolean that style is the transparent one
@@ -342,6 +347,7 @@ PluginInstallFrame = nil
 ---@field NAME string the folder name
 ---@field addons ElvUIRXPSkinAddon[]
 ---@field SWITCHES string[]
+---@field PART_STYLES string[] the settings of RestedXP's parts' own styles, in the options' order
 ---@field db fun(): ElvUIRXPSkinSettings
 ---@field Update fun()
 ---@field AddAddon fun(module: ElvUIRXPSkinAddon)
