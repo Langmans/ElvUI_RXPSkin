@@ -26,12 +26,19 @@ Skin.STEPS = "steps"
 -- The rows of RestedXP's step list by state, each with a style of its own; a row moves from one
 -- to the next as the guide goes on (Skin.SetPart).
 Skin.parts = { past = "past", current = "current", future = "future" }
--- The setting that holds each part's style.
+-- The settings of each part: its style, and its alpha (the backdrop's in the translucent style,
+-- the text's in the transparent one).
 local partSetting = {
     [Skin.STEPS] = "stepStyle",
     [Skin.parts.past] = "pastStyle",
     [Skin.parts.current] = "currentStyle",
     [Skin.parts.future] = "futureStyle",
+}
+local partAlpha = {
+    [Skin.STEPS] = "stepAlpha",
+    [Skin.parts.past] = "pastAlpha",
+    [Skin.parts.current] = "currentAlpha",
+    [Skin.parts.future] = "futureAlpha",
 }
 -- ElvUI's template for a frame without backdrop.
 local NONE = "NoBackdrop"
@@ -73,14 +80,27 @@ function Skin.StyleOf(hud)
     return ownStyle(hud) or ns.db().style
 end
 
----The backdrop alpha of a style: the plugin's alpha in the translucent style, 0 in the
----transparent one, nil in ElvUI's own (the template's alpha).
+---The backdrop alpha of a style: in the translucent style the part's own alpha when it has a style
+---of its own, else the plugin's; 0 in the transparent style, nil in ElvUI's own (the template's).
 ---@param hud boolean|string? what part of the HUD; nil the plugin's style
 ---@return number?
 function Skin.Alpha(hud)
     local style = Skin.StyleOf(hud)
     if style == Skin.styles.transparent then return 0 end
-    return style == Skin.styles.translucent and ns.db().alpha or nil
+    if style ~= Skin.styles.translucent then return nil end
+    local db = ns.db()
+    ---@type number
+    local own = ownStyle(hud) and db[partAlpha[hud]]
+    return own or db.alpha
+end
+
+---The text alpha of a part with the transparent style of its own (its backdrop is gone, so its
+---alpha is the text's); nil for any other, whose text is left as its owner draws it.
+---@param hud boolean|string
+---@return number?
+function Skin.TextAlpha(hud)
+    if ownStyle(hud) ~= Skin.styles.transparent then return nil end
+    return ns.db()[partAlpha[hud]] --[[@as number]]
 end
 
 ---Whether a style is the transparent one.

@@ -203,11 +203,19 @@ local function skinV2()
     ns.Fonts.Watch(window.frame)
 end
 
+---An active step's alpha: its text's when the active steps are transparent by their own setting,
+---else full. One RestedXP hides (alpha 0) stays hidden.
+---@param frame table
+local function stepAlpha(frame)
+    if frame:GetAlpha() > 0 then frame:SetAlpha(Skin.TextAlpha(Skin.STEPS) or 1) end
+end
+
 ---The active steps, built and pooled by SetStep, each with a number box.
 local function skinSteps()
     for _, step in ipairs(rxp.RXPFrame.CurrentStepFrame.framePool) do
         Skin.Backdrop(step, "Transparent", false, false, Skin.STEPS)
         Skin.Backdrop(step.number, "Transparent", false, true, Skin.STEPS)
+        stepAlpha(step)
     end
     ns.Fonts.Sweep(rxp.RXPFrame.CurrentStepFrame)
 end
@@ -220,8 +228,8 @@ local function skinList()
     ns.Fonts.Sweep(rxp.RXPFrame.ScrollChild)
 end
 
--- How bright a row of the step list is: finished, still to do, current.
-local DONE, AHEAD, CURRENT = 0.35, 0.8, 1
+-- RestedXP's own alpha of a finished step in its list; the rest is full.
+local RXP_DONE = 0.5
 
 ---The part of the HUD a step list row is in, for its style: the current step, a finished one or
 ---one still ahead.
@@ -231,6 +239,15 @@ local DONE, AHEAD, CURRENT = 0.35, 0.8, 1
 function R.partOf(current, done)
     if current then return Skin.parts.current end
     return done and Skin.parts.past or Skin.parts.future
+end
+
+---A list row's alpha: its part's text alpha when that part is transparent by its own setting,
+---else RestedXP's own (a finished step at half).
+---@param part string
+---@param done boolean?
+---@return number
+local function rowAlpha(part, done)
+    return Skin.TextAlpha(part) or (done and RXP_DONE or 1)
 end
 -- The accent bar at the left of each row, made once per row. Weak keys.
 ---@type table<Frame, Texture>
@@ -252,34 +269,31 @@ function R.accentOf(row)
     return accent
 end
 
----Marks the step list: the current step(s) lit with an accent bar and the number in ElvUI's value
----colour, finished steps (before the guide's progress) dimmed, the rest a little. RestedXP sets the
----rows' alpha again in SetStep and BottomFrame.UpdateFrame; a row it hides (alpha 0, a step above
----your level) stays hidden. With the switch off, the rows' alpha is RestedXP's own.
+---A list row's accent bar in ElvUI's value colour, shown on the current step with the switch on.
+---@param row Frame
+---@param current boolean
+local function markRow(row, current)
+    local value = E.media.rgbvaluecolor
+    local accent = R.accentOf(row)
+    accent:SetColorTexture(value.r, value.g, value.b, 1)
+    accent:SetShown(ns.db().markSteps and current)
+end
+
+---The step list's rows after RestedXP drew them (SetStep, BottomFrame.UpdateFrame): each in the
+---part for its step (finished, current, ahead) with that part's style and alpha, and the current
+---one marked. A row RestedXP hides (alpha 0, a step above your level) stays hidden.
 local function markSteps()
-    local on = ns.db().markSteps
     -- Nothing before a guide is loaded.
     local progress = rxp.GetGuideProgress() or 0
-    local value = E.media.rgbvaluecolor
-    ---@type number[]?
-    local text = rxp.activeTheme and rxp.activeTheme.textColor
     for _, row in ipairs(rxp.RXPFrame.ScrollChild.framePool) do
         local step = row.step
         if step and row:GetAlpha() > 0 then
             local current = step.active == true
             local done = step.completed or step.index < progress
-            Skin.SetPart(row, R.partOf(current, done))
-            if on then row:SetAlpha(current and CURRENT or done and DONE or AHEAD) end
-            local accent = R.accentOf(row)
-            accent:SetColorTexture(value.r, value.g, value.b, 1)
-            accent:SetShown(on and current)
-            ---@type FontString?
-            local number = row.number and row.number.text
-            if number and on and current then
-                number:SetTextColor(value.r, value.g, value.b)
-            elseif number and text then
-                number:SetTextColor(text[1], text[2], text[3])
-            end
+            local part = R.partOf(current, done)
+            Skin.SetPart(row, part)
+            row:SetAlpha(rowAlpha(part, done))
+            markRow(row, current)
         end
     end
 end
@@ -289,8 +303,7 @@ end
 local skinnedItems = setmetatable({}, { __mode = "k" })
 
 ---A row of the v2 step list after RestedXP's SetRow: its own backdrop and shadow (on the row and
----its number box) hidden for ElvUI's template, and the marks as on the v1 list. With the switch
----off, the alpha and number colour SetRow gave it stay.
+---its number box) hidden for ElvUI's template, its part, alpha and mark as on the v1 list.
 ---@param item RXPGuidesV2StepItem
 local function v2Row(item)
     local frame = item.frame
@@ -303,18 +316,12 @@ local function v2Row(item)
     rxp.ui.v2:SetFrameBackdropShown(item.numberFrame, false)
     local row = item.row
     if not row then return end
-    local on = ns.db().markSteps
     local current = row.current == true
     local part = R.partOf(current, row.complete)
     Skin.SetPart(frame, part)
     Skin.SetPart(item.numberFrame, part)
-    local value = E.media.rgbvaluecolor
-    local accent = R.accentOf(frame)
-    accent:SetColorTexture(value.r, value.g, value.b, 1)
-    accent:SetShown(on and current)
-    if not on then return end
-    frame:SetAlpha(current and CURRENT or row.complete and DONE or AHEAD)
-    if current then item.number:SetTextColor(value.r, value.g, value.b) end
+    frame:SetAlpha(rowAlpha(part, row.complete))
+    markRow(frame, current)
 end
 
 ---Every row of the v2 step list, after RestedXP's SetRows (which its theme updates call too).
@@ -364,6 +371,7 @@ local function v2ActiveSteps(container)
             Skin.Shadow(item.card, Skin.STEPS)
             ns.Fonts.Watch(item.card)
         end
+        if item.card then stepAlpha(item.frame) end
     end
 end
 
@@ -515,13 +523,10 @@ function R:Update()
     end
     art()
     scrollMode()
-    -- With the switch off RestedXP sets the rows' alpha again; markSteps follows on its hook.
-    if ns.db().markSteps then
-        markSteps()
-    elseif rxp.currentGuide then
-        rxp.RXPFrame.BottomFrame.UpdateFrame()
-    end
-    -- The v2 list drawn again with force: RestedXP's alpha and number colours, then the marks.
+    markSteps()
+    skinSteps()
+    if R.v2ActiveSteps then v2ActiveSteps(R.v2ActiveSteps) end
+    -- The v2 list drawn again with force, then its parts and marks.
     local steps = R.v2Window and R.v2Window.guideSteps
     if steps and steps.rows then steps:SetRows(steps.rows, true) end
     if active() then redraw() end

@@ -51,6 +51,10 @@ describe("the plugin", function()
             pastStyle = "same",
             currentStyle = "same",
             futureStyle = "same",
+            stepAlpha = 0.8,
+            pastAlpha = 0.5,
+            currentAlpha = 1,
+            futureAlpha = 0.8,
             alpha = 0.5,
             -- ElvUI's general font and its style (OUTLINE here), without a shadow.
             fonts = true,
@@ -327,44 +331,44 @@ describe("RestedXP Guides", function()
         return rxp.RXPFrame.ScrollChild.framePool
     end
 
-    it("marks the current step in the list and dims the finished ones", function()
+    it("marks the current step in the list with a stripe, the rows as RestedXP draws them", function()
         local client = NewClient()
         local rows = guideAtStep3(client)
         local alphas = {}
         for i, row in ipairs(rows) do
             alphas[i] = row:GetAlpha()
         end
-        assert.same({ 0.35, 0.35, 1, 0.8 }, alphas)
+        -- RestedXP's own: finished and passed steps at half.
+        assert.same({ 0.5, 0.5, 1, 1 }, alphas)
         local value = client.E.media.rgbvaluecolor
         local accent = client.ns.RestedXP.accentOf(rows[3])
         assert.is_true(accent:IsShown())
         assert.same({ value.r, value.g, value.b, 1 }, accent.color)
         assert.is_false(client.ns.RestedXP.accentOf(rows[4]):IsShown())
-        assert.same({ value.r, value.g, value.b }, rows[3].number.text.color)
-        assert.same({ 1, 1, 1 }, rows[4].number.text.color)
+        assert.same({ 1, 1, 1 }, rows[3].number.text.color)
     end)
 
-    it("keeps the marks when RestedXP updates the list, a hidden step still hidden", function()
+    it("keeps the stripe when RestedXP updates the list, a hidden step still hidden", function()
         local client = NewClient()
         local rows = guideAtStep3(client)
         rows[4].hidden = true
         client.rxp.RXPFrame.BottomFrame.UpdateFrame()
         assert.same(
-            { 0.35, 0.35, 1, 0 },
+            { 0.5, 0.5, 1, 0 },
             { rows[1]:GetAlpha(), rows[2]:GetAlpha(), rows[3]:GetAlpha(), rows[4]:GetAlpha() }
         )
+        assert.is_true(client.ns.RestedXP.accentOf(rows[3]):IsShown())
     end)
 
-    it("gives RestedXP's own look back with its switch off, at once", function()
+    it("takes the stripe off with its switch off, at once", function()
         local client = NewClient()
         local rows = guideAtStep3(client)
         client:Set("markSteps", false)
+        assert.is_false(client.ns.RestedXP.accentOf(rows[3]):IsShown())
         assert.same(
             { 0.5, 0.5, 1, 1 },
             { rows[1]:GetAlpha(), rows[2]:GetAlpha(), rows[3]:GetAlpha(), rows[4]:GetAlpha() }
         )
-        assert.is_false(client.ns.RestedXP.accentOf(rows[3]):IsShown())
-        assert.same({ 1, 1, 1 }, rows[3].number.text.color)
         assert.same({}, client.popups)
     end)
 
@@ -482,25 +486,25 @@ describe("RestedXP Guides", function()
         end
     end)
 
-    it("marks the current step in the v2 list and dims the finished ones, or leaves it to RestedXP", function()
+    it("marks the current step in the v2 list with a stripe, the rows as RestedXP draws them", function()
         local client = NewClient({ v2 = true })
         local window, items = v2List(client)
         local value = client.E.media.rgbvaluecolor
         local accentOf = client.ns.RestedXP.accentOf
         for _ = 1, 2 do
             assert.same(
-                { 0.35, 1, 0.8 },
+                { 0.5, 1, 1 },
                 { items[1].frame:GetAlpha(), items[2].frame:GetAlpha(), items[3].frame:GetAlpha() }
             )
             assert.is_true(accentOf(items[2].frame):IsShown())
+            assert.same({ value.r, value.g, value.b, 1 }, accentOf(items[2].frame).color)
             assert.is_false(accentOf(items[3].frame):IsShown())
-            assert.same({ value.r, value.g, value.b }, items[2].number.color)
+            assert.same({ 1, 0.82, 0 }, items[2].number.color)
             window:UpdateTheme()
         end
         client:Set("markSteps", false)
         assert.same({ 0.5, 1, 1 }, { items[1].frame:GetAlpha(), items[2].frame:GetAlpha(), items[3].frame:GetAlpha() })
         assert.is_false(accentOf(items[2].frame):IsShown())
-        assert.same({ 1, 0.82, 0 }, items[2].number.color)
         assert.same({}, client.popups)
     end)
 
@@ -925,6 +929,14 @@ describe("the translucent style", function()
         assert.is_true(page.args.alpha.disabled())
         client:Set("style", "translucent")
         assert.is_false(page.args.alpha.disabled())
+        -- Each part's alpha, beside its style, only with a see-through style of its own.
+        local info = { "ElvUI_RXPSkin", "pastAlpha" }
+        assert.equals("range", page.args.pastAlpha.type)
+        assert.is_true(page.args.pastAlpha.disabled(info))
+        client:Set("pastStyle", "transparent")
+        assert.is_false(page.args.pastAlpha.disabled(info))
+        client:Set("pastStyle", "elvui")
+        assert.is_true(page.args.pastAlpha.disabled(info))
     end)
 
     it("can be set through the API, a wrong value ignored", function()
@@ -950,7 +962,7 @@ describe("the step style", function()
         assert.equals("Transparent", v2.card.template)
         assert.equals("NoBackdrop", rxp.RXPFrame.BottomFrame.template)
         client:Set("stepStyle", "translucent")
-        assert.equals(0.5, v2.card.customBackdropAlpha)
+        assert.equals(0.8, v2.card.customBackdropAlpha)
         assert.equals("NoBackdrop", v2.title.template)
         -- "Same as Style": the plugin's style again.
         client:Set("stepStyle", "same")
@@ -961,12 +973,15 @@ describe("the step style", function()
 
     it("is the plugin's style by default, and Configure takes it", function()
         local client = NewClient()
-        for _, key in ipairs({ "stepStyle", "pastStyle", "currentStyle", "futureStyle" }) do
+        for _, part in ipairs({ "step", "past", "current", "future" }) do
+            local key, alpha = part .. "Style", part .. "Alpha"
             assert.equals("same", client:Db()[key])
-            _G.ElvUI_RXPSkin:Configure({ [key] = "transparent" })
+            _G.ElvUI_RXPSkin:Configure({ [key] = "transparent", [alpha] = 0.25 })
             assert.equals("transparent", client:Db()[key])
-            _G.ElvUI_RXPSkin:Configure({ [key] = "bogus" })
+            assert.equals(0.25, client:Db()[alpha])
+            _G.ElvUI_RXPSkin:Configure({ [key] = "bogus", [alpha] = 2 })
             assert.equals("transparent", client:Db()[key])
+            assert.equals(0.25, client:Db()[alpha])
         end
     end)
 
@@ -986,9 +1001,10 @@ describe("the step style", function()
         assert.equals("NoBackdrop", rows[1].template)
         assert.equals("Default", rows[2].template)
         assert.is_nil(rows[2].customBackdropAlpha)
-        -- A list row with a translucent style of its own gets the see-through backdrop.
+        -- A list row with a translucent style of its own gets the see-through backdrop, at its
+        -- part's alpha.
         assert.equals("Default", rows[3].template)
-        assert.equals(0.5, rows[3].customBackdropAlpha)
+        assert.equals(0.8, rows[3].customBackdropAlpha)
         -- On to step 3: step 2 is finished now.
         steps[2].active, steps[2].completed, steps[3].active = false, true, true
         rxp.progress = 3
@@ -1012,8 +1028,50 @@ describe("the step style", function()
         })
         assert.equals("NoBackdrop", items[1].frame.template)
         assert.equals("Default", items[2].frame.template)
-        assert.equals(0.5, items[3].frame.customBackdropAlpha)
-        assert.equals(0.5, items[3].numberFrame.customBackdropAlpha)
+        assert.equals(0.8, items[3].frame.customBackdropAlpha)
+        assert.equals(0.8, items[3].numberFrame.customBackdropAlpha)
+    end)
+
+    it("gives each part its own alpha: the backdrop's when translucent, the text's when transparent", function()
+        local client = NewClient({
+            v2 = true,
+            db = {
+                style = "transparent",
+                pastStyle = "translucent",
+                pastAlpha = 0.3,
+                currentStyle = "elvui",
+                futureStyle = "transparent",
+                futureAlpha = 0.6,
+                stepStyle = "transparent",
+                stepAlpha = 0.7,
+            },
+        })
+        local rxp = client.rxp
+        rxp:LoadGuide(3)
+        local steps = rxp.currentGuide.steps
+        steps[1].completed, steps[2].active, rxp.progress = true, true, 2
+        rxp.SetStep(1)
+        local rows = rxp.RXPFrame.ScrollChild.framePool
+        -- Finished: the backdrop at 0.3, the text as RestedXP has it (half).
+        assert.same({ 0.3, 0.5 }, { rows[1].customBackdropAlpha, rows[1]:GetAlpha() })
+        -- Current, in ElvUI's style: the template's alpha, the text full.
+        assert.same({ nil, 1 }, { rows[2].customBackdropAlpha, rows[2]:GetAlpha() })
+        -- Upcoming, transparent: no backdrop, the text at 0.6.
+        assert.same({ "NoBackdrop", 0.6 }, { rows[3].template, rows[3]:GetAlpha() })
+        client:Set("futureAlpha", 0.4)
+        assert.equals(0.4, rows[3]:GetAlpha())
+        -- The same in the v2 list.
+        local list = rxp.v2:GetGuideWindow().guideSteps
+        list:SetRows({ { index = 1, complete = true }, { index = 2, current = true }, { index = 3 } })
+        assert.same({ 0.3, 0.5 }, { list.items[1].frame.customBackdropAlpha, list.items[1].frame:GetAlpha() })
+        assert.equals(0.4, list.items[3].frame:GetAlpha())
+        -- The active steps, transparent: their text at 0.7; translucent: their backdrop.
+        local v1 = rxp.RXPFrame.CurrentStepFrame.framePool[1]
+        local v2 = client:V2ActiveStep()
+        assert.same({ 0.7, 0.7 }, { v1:GetAlpha(), v2.frame:GetAlpha() })
+        client:Set("stepStyle", "translucent")
+        assert.same({ 1, 1 }, { v1:GetAlpha(), v2.frame:GetAlpha() })
+        assert.equals(0.7, v2.card.customBackdropAlpha)
     end)
 end)
 

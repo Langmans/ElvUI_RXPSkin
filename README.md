@@ -77,7 +77,10 @@ value out of range; calling it counts as the installer having run. `ShowInstalle
   list's rows with one of `Skin.parts` (past, current, future), moved by `Skin.SetPart` each time
   the marks are drawn. `Skin.StyleOf` gives each its setting (`stepStyle`, `pastStyle`,
   `currentStyle`, `futureStyle`), or the plugin's style while that is "same". A row with a style
-  of its own is not a part inside the window: translucent gives it a see-through backdrop.
+  of its own is not a part inside the window: translucent gives it a see-through backdrop. Each
+  part's alpha (`stepAlpha` and the like) is its backdrop's in its own translucent style
+  (`Skin.Alpha`) and its text's in its own transparent style (`Skin.TextAlpha`, set as the row's
+  alpha); otherwise rows keep RestedXP's own alpha (a finished step at half).
 - **Backdrops** (`Skin.lua`): the addons set their own backdrops again on every redraw. A skinned
   frame keeps a hook on `SetBackdrop` that puts ElvUI's template back. RestedXP's frames keep their
   own background colour, which marks step states; Loreward's get ElvUI's colours forced.

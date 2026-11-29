@@ -20,7 +20,7 @@ L.hideArt_DESC = "No banners behind the guide name and the footer, your class ic
 L.scrollHover_TITLE = "Scroll bar only on hover"
 L.scrollHover_DESC = "RestedXP's step list scroll bar fades in while the pointer is over the guide window, and out after."
 L.markSteps_TITLE = "Mark the current step"
-L.markSteps_DESC = "In RestedXP's step list: the current step with an accent bar and its number in ElvUI's value colour, finished steps dimmed."
+L.markSteps_DESC = "In RestedXP's step list: a bar in ElvUI's value colour along the current step."
 L.nameColors_TITLE = "Colour names in guide text"
 L.nameColors_DESC = "Mobs, NPCs and items a step names in its .mob, .target and .collect lines, coloured in its text in RestedXP's own text colours, also where the guide does not tag them (Loreward's guides)."
 L.shadow_TITLE = "Shadows"
@@ -40,6 +40,8 @@ L.CURRENTSTYLE_DESC = "For the current step in RestedXP's step list: the style a
 L.FUTURESTYLE = "Upcoming steps"
 L.FUTURESTYLE_DESC = "For the steps still ahead in RestedXP's step list: the style above, or one of their own."
 L.STEP_STYLE_SAME = "Same as Style"
+L.PART_ALPHA = "Alpha"
+L.PART_ALPHA_DESC = "With a style of its own: Translucent, how solid the backdrop is; Transparent, how solid the text is."
 L.ALPHA = "Translucent backdrop"
 L.ALPHA_DESC = "How solid the windows' backdrop is in the translucent style."
 

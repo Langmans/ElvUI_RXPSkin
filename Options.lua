@@ -46,23 +46,20 @@ local function noShadow()
     return not ns.Skin.ShadowAddonLoaded()
 end
 
--- The parts of RestedXP with a style of their own, by setting, in ns.PART_STYLES' order.
-local PARTS = {
-    stepStyle = ns.Skin.STEPS,
-    pastStyle = ns.Skin.parts.past,
-    currentStyle = ns.Skin.parts.current,
-    futureStyle = ns.Skin.parts.future,
-}
-
----The alpha slider does something only when the style, or a part's own, is the translucent one.
+---The alpha slider does something only in the translucent style.
 ---@return boolean
 local function notTranslucent()
-    local translucent = ns.Skin.styles.translucent
-    if ns.Skin.StyleOf(true) == translucent then return false end
-    for _, part in pairs(PARTS) do
-        if ns.Skin.StyleOf(part) == translucent then return false end
-    end
-    return true
+    return ns.db().style ~= ns.Skin.styles.translucent
+end
+
+---A part's alpha does something only with a see-through style of its own: the backdrop's when
+---translucent, the text's when transparent.
+---@param info string[] its option's path, ending in "<part>Alpha"
+---@return boolean
+local function noPartAlpha(info)
+    local part = info[#info]:sub(1, -6)
+    local style = ns.db()[part .. "Style"] ---@type string
+    return not ns.db().restedxp or (style ~= ns.Skin.styles.translucent and style ~= ns.Skin.styles.transparent)
 end
 
 ---@return boolean
@@ -101,12 +98,16 @@ function ns.InsertOptions()
     for key, label in pairs(styles) do
         stepStyles[key] = label
     end
-    for i, key in ipairs(ns.PART_STYLES) do
-        local name = L[key:upper()] ---@type string
-        args[key] = ACH:Select(name, L[key:upper() .. "_DESC"], 10 + i, stepStyles, nil, nil, nil, nil, rxpOff)
-    end
     local range = { min = 0, max = 1, step = 0.05, isPercent = true }
-    args.alpha = ACH:Range(L.ALPHA, L.ALPHA_DESC, 15, range, nil, nil, nil, notTranslucent)
+    args.alpha = ACH:Range(L.ALPHA, L.ALPHA_DESC, 11, range, nil, nil, nil, notTranslucent)
+    -- Each part's style with its alpha beside it.
+    for i, part in ipairs(ns.PARTS) do
+        local key = part:upper() .. "STYLE"
+        args[part .. "Style"] =
+            ACH:Select(L[key], L[key .. "_DESC"], 10 + i * 2, stepStyles, nil, nil, nil, nil, rxpOff)
+        args[part .. "Alpha"] =
+            ACH:Range(L.PART_ALPHA, L.PART_ALPHA_DESC, 11 + i * 2, range, nil, nil, nil, noPartAlpha)
+    end
     -- The fonts, below the styles.
     args.fonts.order = 20
     args.fontFromElvUI = ACH:Toggle(L.FONT_FROM_ELVUI, L.FONT_FROM_ELVUI_DESC, 21, nil, nil, "full", nil, nil, fontsOff)

@@ -89,6 +89,10 @@ ElvUI = nil
 ---@field pastStyle string the step list's finished rows: one of Skin.styles, or Skin.SAME
 ---@field currentStyle string the step list's current row: one of Skin.styles, or Skin.SAME
 ---@field futureStyle string the step list's rows still ahead: one of Skin.styles, or Skin.SAME
+---@field stepAlpha number the active steps' alpha with a style of their own: backdrop when translucent, text when transparent
+---@field pastAlpha number the same for the finished rows
+---@field currentAlpha number the same for the current row
+---@field futureAlpha number the same for the rows still ahead
 ---@field alpha number the translucent style's backdrop alpha, 0 to 1
 ---@field fonts boolean the chosen font on the skinned windows' text
 ---@field fontFromElvUI boolean ElvUI's general font and style instead of the three below
@@ -197,6 +201,7 @@ ElvUI = nil
 ---A v2 active step (RXPV2ActiveStepItem): a card with a title tab, each with RestedXP's own
 ---backdrop of textures, drawn again by UpdateSubTheme.
 ---@class RXPGuidesV2ActiveStep
+---@field frame Frame
 ---@field card Frame
 ---@field title Frame
 ---@field UpdateSubTheme fun(self: RXPGuidesV2ActiveStep, payload: table?)
@@ -319,6 +324,7 @@ WindTools = nil
 ---@field StyleOf fun(hud: (boolean|string)?): string the style a frame follows
 ---@field Alpha fun(hud: (boolean|string)?): number? a style's backdrop alpha, nil in ElvUI's own
 ---@field Transparent fun(hud: (boolean|string)?): boolean that style is the transparent one
+---@field TextAlpha fun(hud: boolean|string): number? a part's text alpha, with the transparent style of its own
 ---@field Refresh fun()
 ---@field Widgets fun(frame: table)
 ---@field Shadow fun(frame: table, hud: (boolean|string)?)
@@ -347,7 +353,7 @@ PluginInstallFrame = nil
 ---@field NAME string the folder name
 ---@field addons ElvUIRXPSkinAddon[]
 ---@field SWITCHES string[]
----@field PART_STYLES string[] the settings of RestedXP's parts' own styles, in the options' order
+---@field PARTS string[] RestedXP's parts with a style and alpha of their own (<part>Style, <part>Alpha)
 ---@field db fun(): ElvUIRXPSkinSettings
 ---@field Update fun()
 ---@field AddAddon fun(module: ElvUIRXPSkinAddon)
