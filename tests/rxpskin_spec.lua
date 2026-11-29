@@ -1017,7 +1017,9 @@ describe("the step style", function()
         assert.equals("NoBackdrop", rxp.RXPFrame.BottomFrame.template)
         client:Set("stepStyle", "translucent")
         assert.equals(0.8, v2.card.customBackdropAlpha)
-        assert.equals("NoBackdrop", v2.title.template)
+        -- The title tab sits across the card's top edge: it keeps a backdrop over that line.
+        assert.equals("Transparent", v2.title.template)
+        assert.equals(0.8, v2.title.customBackdropAlpha)
         -- "Same as Style": the plugin's style again.
         client:Set("stepStyle", "same")
         assert.equals("NoBackdrop", v1.template)

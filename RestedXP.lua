@@ -367,7 +367,9 @@ local function v2ActiveSteps(container)
             hideActiveBackdrop(item)
             hooksecurefunc(item, "UpdateSubTheme", hideActiveBackdrop)
             Skin.Backdrop(item.card, "Transparent", true, false, Skin.STEPS)
-            Skin.Backdrop(item.title, "Transparent", true, true, Skin.STEPS)
+            -- Not a part inside the card: the tab sits across the card's top edge, and its own
+            -- backdrop is what keeps that line out of the step's name.
+            Skin.Backdrop(item.title, "Transparent", true, false, Skin.STEPS)
             Skin.Shadow(item.card, Skin.STEPS)
             ns.Fonts.Watch(item.card)
         end
