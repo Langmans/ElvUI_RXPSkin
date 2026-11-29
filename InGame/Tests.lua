@@ -258,6 +258,14 @@ function Tests:NavigatorHasItsColourTable()
     end
 end
 
+function Tests:ProfessionsWindowHasWhatTheSkinUses()
+    local frame = _G.RXPProfessionsFrame --[[@as table?]]
+    if not frame then return end
+    -- Its title bar with the banner texture, and the close button.
+    Exists(frame.titleBar and frame.titleBar.bg and frame.closeButton)
+    IsTrue(frame.titleBar:GetObjectType() == "Frame")
+end
+
 function Tests:WaymarksPanelHasItsGlassOnItselfAndItsWordsAbove()
     ---@type table?
     local panel = _G.WaymarkToldPanel

@@ -79,6 +79,7 @@ local SWITCH_PLACES = {
     loreward = "addons",
     navigator = "addons",
     waymark = "addons",
+    professions = "addons",
     shadow = "look",
     fonts = "fonts",
     hideArt = "window",

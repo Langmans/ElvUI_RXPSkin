@@ -367,3 +367,4 @@ PluginInstallFrame = nil
 ---@field Loreward ElvUIRXPSkinLoreward|{HUD: table<string, boolean>}
 ---@field Navigator ElvUIRXPSkinNavigator
 ---@field Waymark ElvUIRXPSkinWaymark
+---@field Professions ElvUIRXPSkinProfessions

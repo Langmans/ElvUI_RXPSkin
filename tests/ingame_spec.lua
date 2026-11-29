@@ -56,8 +56,8 @@ describe("the in-game tests", function()
             { eltruism = true, windtools = true },
             { rxp = false, loreward = false },
             { db = { style = "transparent" }, elvuiFont = "Roboto" },
-            -- RestedXP's v2 interface, its guide window made at login.
-            { v2 = true },
+            -- RestedXP's v2 interface, its guide window made at login; RestedXP Professions too.
+            { v2 = true, professions = true },
         }
         for _, opts in ipairs(setups) do
             local unit = FakeWoWUnit()
@@ -65,6 +65,7 @@ describe("the in-game tests", function()
             local client = NewClient(opts)
             -- With RestedXP, its Active Targets window built, as it is in the game after a while.
             if client.rxp then client:RXPTargetFrame() end
+            if opts.professions then client:ProfessionsWindow() end
             local groups = unit.groups
             assert.are.equal(1, #groups)
             assert.are.equal("ElvUI_RXPSkin", groups[1].name)

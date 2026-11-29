@@ -67,6 +67,11 @@ value out of range; calling it counts as the installer having run. `ShowInstalle
   `E.media` and refilled in place when ElvUI's media change; RestedXP's v2 copy gets ElvUI's border
   colour and a one-pixel edge. RestedXP falls back to its default for a theme it does not know, so
   the saved name is harmless with the plugin off.
+- **RestedXP Professions** (`Professions.lua`): its window (`RXPProfessionsFrame`) sets its
+  backdrop and its title bar's in RestedXP's theme on every theme change; both get ElvUI's template
+  in force mode as HUD frames, the title bar's banner is hidden (a new texture leaves it hidden).
+  Its setup dialog (`RXPProfessionsSetup`) is a window with ElvUI's skin. Its own EllesmereUI look
+  is left alone.
 - **RestedXP's v2 interface**: its guide window is an AceGUI widget (`addon.v2:GetGuideWindow()`,
   made on first call, hooked) that draws its own backdrops of textures. Those are hidden after each
   `UpdateSubTheme`; the header and the step list frame get ElvUI's template, the window a shadow,

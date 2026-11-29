@@ -15,6 +15,7 @@ ns.SWITCHES = {
     "loreward",
     "navigator",
     "waymark",
+    "professions",
     "hideArt",
     "scrollHover",
     "markSteps",
@@ -35,6 +36,7 @@ P[NAME] = {
     loreward = true,
     navigator = true,
     waymark = true,
+    professions = true,
     hideArt = true,
     scrollHover = true,
     markSteps = true,
@@ -142,7 +144,7 @@ local API = {}
 _G[NAME] = API
 
 ---Sets the plugin up as its installer would, and counts as the installer having run.
----`settings` holds booleans by the option keys (restedxp, loreward, navigator, waymark, hideArt,
+---`settings` holds booleans by the option keys (restedxp, loreward, navigator, waymark, professions, hideArt,
 ---shadow, fonts, fontFromElvUI, fontShadow), `style` ("elvui", "translucent" or "transparent"),
 ---`stepStyle`, `pastStyle`, `currentStyle`, `futureStyle` (one of those, or "same" for the
 ---style's) with `stepAlpha` and the like (0 to 1), `alpha` (0 to 1,

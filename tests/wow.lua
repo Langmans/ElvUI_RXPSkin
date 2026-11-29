@@ -635,6 +635,7 @@ function NewClient(opts)
             or (addonName == "Loreward" and opts.loreward ~= false)
             or (addonName == "RXP_Navigator" and client.navigator ~= nil)
             or (addonName == "Waymark" and opts.waymark ~= false)
+            or (addonName == "RXPProfessions" and opts.professions == true)
     end
     C_AddOns = { IsAddOnLoaded = isLoaded }
 
@@ -787,6 +788,37 @@ function NewClient(opts)
         local f = Frame("Frame", windowName, UIParent, "BackdropTemplate")
         f.close = Frame("Button", nil, f, "UIPanelCloseButton")
         f.dropdown = Frame("Frame", nil, f, "UIDropDownMenuTemplate")
+        return f
+    end
+    ---RestedXP Professions' window (UI.lua's CreateWindow): its backdrop and title bar's set in the
+    ---RestedXP theme's colours, the title bar's banner a texture, a close button.
+    ---@return table
+    function client:ProfessionsWindow()
+        local f = Frame("Frame", "RXPProfessionsFrame", UIParent, "BackdropTemplate")
+        local tb = Frame("Frame", "RXPProfessionsFrameTitle", f, "BackdropTemplate")
+        f.titleBar = tb
+        tb.bg = tb:CreateTexture(nil, "BACKGROUND")
+        tb.bg:SetTexture("rxp-banner")
+        f.title = tb:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        f.closeButton = Frame("Button", nil, tb, "UIPanelCloseButton")
+        ---ApplySkin, on each RestedXP theme change: the backdrops and banner again.
+        function f.ApplySkin()
+            f:SetBackdrop({ bgFile = "Interface/BUTTONS/WHITE8X8", edgeFile = "rxp-borders", edgeSize = 8 })
+            f:SetBackdropColor(0.05, 0.05, 0.08, 0.92)
+            tb:SetBackdrop({ bgFile = "Interface/BUTTONS/WHITE8X8" })
+            tb:SetBackdropColor(0.05, 0.05, 0.08, 0.92)
+            tb.bg:SetTexture("rxp-banner")
+        end
+        f.ApplySkin()
+        return f
+    end
+    ---RestedXP Professions' setup dialog (ns.ShowSetup): check boxes and a Save button.
+    ---@return table
+    function client:ProfessionsSetup()
+        local f = Frame("Frame", "RXPProfessionsSetup", UIParent, "BackdropTemplate")
+        f:SetBackdrop({ bgFile = "Interface/BUTTONS/WHITE8X8", edgeFile = "tooltip-border", edgeSize = 12 })
+        f.check = Frame("CheckButton", nil, f, "UICheckButtonTemplate")
+        f.okButton = Frame("Button", nil, f, "UIPanelButtonNoTooltipTemplate")
         return f
     end
     ---Navigator's waypoint header (Core\WorldMarker.lua), made on first use: no backdrop, three

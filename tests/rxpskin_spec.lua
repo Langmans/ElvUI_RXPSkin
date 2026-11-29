@@ -41,6 +41,7 @@ describe("the plugin", function()
             loreward = true,
             navigator = true,
             waymark = true,
+            professions = true,
             hideArt = true,
             scrollHover = true,
             markSteps = true,
@@ -209,7 +210,7 @@ describe("the options page", function()
         -- Each tab's fieldsets (inline groups) and what is in them.
         local layout = {
             general = {
-                addons = { "restedxp", "loreward", "navigator", "waymark" },
+                addons = { "restedxp", "loreward", "navigator", "waymark", "professions" },
                 look = { "style", "alpha", "shadow" },
                 fonts = { "fonts", "fontFromElvUI", "font", "fontStyle", "fontShadow" },
             },
@@ -1481,5 +1482,44 @@ describe("RestedXP Navigator", function()
         assert.is_table(header.shadow)
         client:Set("style", "transparent")
         assert.equals("NoBackdrop", header.template)
+    end)
+end)
+
+describe("RestedXP Professions", function()
+    it("puts its window on ElvUI's backdrop as part of the HUD, also after a RestedXP theme change", function()
+        local client = NewClient({ professions = true, eltruism = true })
+        local f = client:ProfessionsWindow()
+        client:Tick()
+        local fade = client.E.media.backdropfadecolor
+        for _ = 1, 2 do
+            assert.equals("Transparent", f.template)
+            assert.same({ fade.r, fade.g, fade.b, fade.a }, f.backdropColor)
+            assert.equals("Transparent", f.titleBar.template)
+            assert.is_false(f.titleBar.bg:IsShown())
+            f.ApplySkin()
+        end
+        assert.equals("CloseButton", f.closeButton.handled)
+        assert.is_table(f.shadow)
+        client:Set("style", "transparent")
+        assert.equals("NoBackdrop", f.template)
+    end)
+
+    it("gives its setup dialog ElvUI's skin, in every style", function()
+        local client = NewClient({ professions = true, db = { style = "transparent" } })
+        local f = client:ProfessionsSetup()
+        client:Tick()
+        assert.equals("Transparent", f.template)
+        assert.equals("CheckBox", f.check.handled)
+        assert.equals("Button", f.okButton.handled)
+    end)
+
+    it("leaves it alone with its switch off, a switch under Addons", function()
+        local client = NewClient({ professions = true, db = { professions = false } })
+        local f = client:ProfessionsWindow()
+        client:Tick()
+        assert.is_nil(f.template)
+        assert.is_nil(f.titleBar.template)
+        assert.is_true(f.titleBar.bg:IsShown())
+        assert.equals("toggle", client:LoadOptions().args.general.args.addons.args.professions.type)
     end)
 end)
