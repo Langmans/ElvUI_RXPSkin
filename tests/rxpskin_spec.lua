@@ -244,6 +244,15 @@ describe("the options page", function()
         end
     end)
 
+    it("orders a fieldset as it reads: the style first, its alpha, then the shadows", function()
+        local look = NewClient():LoadOptions().args.general.args.look.args
+        assert.is_true(look.style.order > 0)
+        assert.is_true(look.style.order < look.alpha.order and look.alpha.order < look.shadow.order)
+        -- The window's switches wide enough for their names, two to a line.
+        local window = NewClient():LoadOptions().args.rxp.args.window.args
+        assert.equals("double", window.hideArt.width)
+    end)
+
     it("greys out the RestedXP tab while RestedXP's skin is off", function()
         local client = NewClient()
         local page = client:LoadOptions()

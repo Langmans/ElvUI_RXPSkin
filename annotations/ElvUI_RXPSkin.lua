@@ -58,7 +58,7 @@ ElvUI = nil
 ---ElvUI's LibAceConfigHelper: AceConfig tables in one call each.
 ---@class LibAceConfigHelper
 ---@field Group fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, childGroups: string?, get: function?, set: function?, disabled: function?): {args: table<string, table>, inline: boolean?}
----@field Toggle fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, tristate: boolean?, confirm: boolean?, width: string?, get: function?, set: function?, disabled: function?): table
+---@field Toggle fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, tristate: boolean?, confirm: boolean?, width: (string|number)?, get: function?, set: function?, disabled: function?): table
 ---@field Execute fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, func: function): table
 ---@field Select fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, values: table<string, string>, confirm: boolean?, width: (string|number)?, get: function?, set: function?, disabled: function?): table
 ---@field Range fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, values: {min: number, max: number, step: number, isPercent: boolean?}, width: (string|number)?, get: function?, set: function?, disabled: function?): table

@@ -126,16 +126,21 @@ function ns.InsertOptions()
         sets[SWITCH_PLACES[key]].args[key] = ACH:Toggle(L[key .. "_TITLE"], L[key .. "_DESC"], order)
     end
     sets.look.args.shadow.disabled = noShadow
+    sets.look.args.shadow.order = 30
     sets.list.args.markSteps.width = "full"
+    -- The window's switches have long names: two to a line.
+    for _, key in ipairs({ "hideArt", "scrollHover", "nameColors" }) do
+        sets.window.args[key].width = "double"
+    end
     ---@type table<string, string>
     local styles = {
         [ns.Skin.styles.elvui] = L.STYLE_ELVUI,
         [ns.Skin.styles.translucent] = L.STYLE_TRANSLUCENT,
         [ns.Skin.styles.transparent] = L.STYLE_TRANSPARENT,
     }
-    sets.look.args.style = ACH:Select(L.STYLE, L.STYLE_DESC, -2, styles)
+    sets.look.args.style = ACH:Select(L.STYLE, L.STYLE_DESC, 10, styles)
     local range = { min = 0, max = 1, step = 0.05, isPercent = true }
-    sets.look.args.alpha = ACH:Range(L.ALPHA, L.ALPHA_DESC, -1, range, nil, nil, nil, notTranslucent)
+    sets.look.args.alpha = ACH:Range(L.ALPHA, L.ALPHA_DESC, 11, range, nil, nil, nil, notTranslucent)
     -- Each part's style with its alpha beside it, a pair to a line.
     local stepStyles = { [ns.Skin.SAME] = L.STEP_STYLE_SAME }
     for key, label in pairs(styles) do
@@ -149,7 +154,8 @@ function ns.InsertOptions()
             ACH:Range(L.PART_ALPHA, L.PART_ALPHA_DESC, 21 + i * 2, range, 2, nil, nil, noPartAlpha)
     end
     local fonts = sets.fonts.args ---@type table<string, table>
-    fonts.fontFromElvUI = ACH:Toggle(L.FONT_FROM_ELVUI, L.FONT_FROM_ELVUI_DESC, 21, nil, nil, nil, nil, nil, fontsOff)
+    -- The two switches fill the first line; font, outline and shadow the second.
+    fonts.fontFromElvUI = ACH:Toggle(L.FONT_FROM_ELVUI, L.FONT_FROM_ELVUI_DESC, 21, nil, nil, 3, nil, nil, fontsOff)
     fonts.font = ACH:SharedMediaFont(L.FONT, nil, 22, nil, nil, nil, ownFontOff)
     fonts.fontStyle = ACH:FontFlags(L.FONT_STYLE, nil, 23, nil, nil, nil, ownFontOff)
     fonts.fontStyle.values = ns.outlines()
