@@ -208,9 +208,10 @@ function Tests:RestedXPHasWhatTheSkinUses()
     IsTrue(isFunction(rxp.GetGuideProgress) and isFunction(frame.BottomFrame.UpdateFrame))
     local row = frame.ScrollChild.framePool[1]
     if row then Exists(row.step and row.number and row.number.text) end
-    -- The art the plugin swaps: the logo and its class icon, and the cog button's texture.
+    -- The art the plugin swaps: the logo and its class icon, and the cog button's texture, which
+    -- RestedXP sets only while the v1 window is in use.
     Exists(frame.GuideName.icon and frame.GuideName.classIcon)
-    Exists(frame.Footer.cog:GetNormalTexture())
+    if not rxp.v2:IsEnabled() then Exists(frame.Footer.cog:GetNormalTexture()) end
     -- The Active Targets window, once RestedXP built it: a widget with its frame, title tab and
     -- the UpdateSubTheme the skin follows.
     local window = rxp.targeting and rxp.targeting.activeTargetWindow

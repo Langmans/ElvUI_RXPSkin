@@ -849,8 +849,9 @@ function LoadRXPForClient(client, opts)
         cogTexture:SetTexture(file)
         cogTexture.desaturated, cogTexture.color = nil, { 1, 1, 1, 1 }
     end
+    -- None until RestedXP sets one, which under v2 it never does.
     function cog:GetNormalTexture()
-        return cogTexture
+        return cogTexture.file and cogTexture or nil
     end
     RXPFrame.Footer.cog = cog
     RXPFrame.CurrentStepFrame = Frame("Frame", nil, RXPFrame)
@@ -873,7 +874,9 @@ function LoadRXPForClient(client, opts)
         this:UpdateSubTheme(payload or {})
     end
     RXPFrame.UpdateTheme = updateTheme
+    ---Under v2 it draws nothing: the v1 window's parts keep no backdrop or art at all.
     function RXPFrame:UpdateSubTheme()
+        if rxp.v2:IsEnabled() then return end
         for _, key in ipairs({ "BottomFrame", "GuideName", "Footer" }) do
             local f = self[key]
             f:ClearBackdrop()
