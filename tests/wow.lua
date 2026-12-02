@@ -224,6 +224,9 @@ function NewClient(opts)
         function f:SetPoint(point, relativeTo, relativePoint, x, y)
             self.points[#self.points + 1] = { point, relativeTo, relativePoint, x, y }
         end
+        function f:ClearAllPoints()
+            self.points = {}
+        end
         function f:GetFrameLevel()
             return self.level
         end
@@ -1153,6 +1156,15 @@ function LoadRXPForClient(client, opts)
             self.settingsButton:SetNormalTexture("rxp-settings")
             self.guideSelectButton:SetNormalTexture("rxp-guides")
             self.guideSteps:UpdateSubTheme()
+            self:UpdateFrameLayout()
+        end
+        ---Places the header's parts and the step list: 2 pixels inside the list frame, which starts
+        ---right under the header.
+        function window:UpdateFrameLayout()
+            local list = self.guideSteps.frame
+            list:ClearAllPoints()
+            list:SetPoint("TOPLEFT", self.guideStepsFrame, "TOPLEFT", 2, -2)
+            list:SetPoint("BOTTOMRIGHT", self.guideStepsFrame, "BOTTOMRIGHT", -2, 16)
         end
         self.state.guideWindow = window
         window:UpdateTheme()

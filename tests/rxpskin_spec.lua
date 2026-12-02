@@ -599,6 +599,20 @@ describe("RestedXP Guides", function()
         client.rxp.v2:GetActiveStepsFrame("Tester"):LayoutFinished()
     end)
 
+    it("starts the v2 step list a little lower in the transparent style, away from the header's text", function()
+        local client = NewClient({ v2 = true, db = { style = "transparent" } })
+        local window = client.rxp.v2:GetGuideWindow()
+        local list, frame = window.guideSteps.frame, window.guideStepsFrame
+        for _ = 1, 2 do
+            assert.same({ "TOPLEFT", frame, "TOPLEFT", 2, -8 }, list.points[1])
+            assert.same({ "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -2, 16 }, list.points[2])
+            window:UpdateTheme()
+        end
+        -- With a backdrop on the header, where RestedXP puts it.
+        client:Set("style", "elvui")
+        assert.same({ "TOPLEFT", frame, "TOPLEFT", 2, -2 }, list.points[1])
+    end)
+
     it("leaves no shadow of the v1 window behind with v2 on", function()
         -- RXPFrame stays shown under v2; only its parts are hidden.
         local client = NewClient()

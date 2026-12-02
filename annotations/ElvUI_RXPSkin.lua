@@ -180,6 +180,7 @@ ElvUI = nil
 ---@field guideSelectButton Button
 ---@field footerBackground Texture
 ---@field guideSteps RXPGuidesV2Steps
+---@field UpdateFrameLayout fun(self: RXPGuidesV2Window) places the header's parts and the step list
 ---@field UpdateTheme fun(self: RXPGuidesV2Window, payload: table?)
 ---@field UpdateSubTheme fun(self: RXPGuidesV2Window, payload: table?)
 
@@ -196,6 +197,7 @@ ElvUI = nil
 ---@field items table<number, RXPGuidesV2StepItem>
 ---@field rows? table[] the rows last set
 ---@field scroll {scrollbar: Slider, scrollbg: Texture, UpdateSubTheme: fun(self: table)}
+---@field frame Frame the list's frame, in the window's step list frame
 ---@field SetRows fun(self: RXPGuidesV2Steps, rows: table[], force: boolean?, scrollToActive: boolean?)
 
 ---A v2 active step (RXPV2ActiveStepItem): a card with a title tab, each with RestedXP's own

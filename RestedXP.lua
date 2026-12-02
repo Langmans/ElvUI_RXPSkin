@@ -182,6 +182,21 @@ local function v2Theme(window)
     art()
 end
 
+-- How far inside its frame the v2 step list starts: RestedXP's 2 pixels, more in the transparent
+-- style, where no backdrop parts the header's text from a row half scrolled out of the list.
+local LIST_TOP, LIST_TOP_TRANSPARENT = 2, 8
+
+---Places the v2 step list in its frame as RestedXP's UpdateFrameLayout does, lower in the
+---transparent style.
+---@param window RXPGuidesV2Window
+local function placeList(window)
+    local list, frame = window.guideSteps.frame, window.guideStepsFrame
+    local top = Skin.Transparent() and LIST_TOP_TRANSPARENT or LIST_TOP
+    list:ClearAllPoints()
+    list:SetPoint("TOPLEFT", frame, "TOPLEFT", 2, -top)
+    list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -2, 16)
+end
+
 ---RestedXP's v2 guide window (UI\V2\Core.lua), an AceGUI widget made by GetGuideWindow on first
 ---use, drawing its own backdrops of textures: those give way to ElvUI's template on the header
 ---and the step list below it, with a shadow round the whole.
@@ -199,6 +214,8 @@ local function skinV2()
     end
     hooksecurefunc(window, "UpdateSubTheme", v2Theme)
     v2Theme(window)
+    hooksecurefunc(window, "UpdateFrameLayout", placeList)
+    placeList(window)
     R.skinV2List(window.guideSteps)
     ns.Fonts.Watch(window.frame)
 end
@@ -528,6 +545,7 @@ function R:Update()
     markSteps()
     skinSteps()
     if R.v2ActiveSteps then v2ActiveSteps(R.v2ActiveSteps) end
+    if R.v2Window then placeList(R.v2Window) end
     -- The v2 list drawn again with force, then its parts and marks.
     local steps = R.v2Window and R.v2Window.guideSteps
     if steps and steps.rows then steps:SetRows(steps.rows, true) end
