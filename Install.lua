@@ -1,7 +1,8 @@
 -- The first-run installer, in ElvUI's PluginInstaller: a welcome page, a page per loaded addon
 -- with "skin it" or "leave it", and an end page. It is done when its end page or its skip button
 -- is clicked, or when another plugin configured this one (the API); until then it comes back at
--- each login. It waits for ElvUI's own installer.
+-- each login. It waits for ElvUI's own installer, and stays away while none of the addons is
+-- loaded (its button in the options still opens it).
 
 local NAME, ns = ... ---@type string, ElvUIRXPSkinNamespace
 local E = ElvUI[1]
@@ -80,8 +81,8 @@ local function finished()
     end)
 end
 
----Queues the installer with a page per loaded addon. Without `again`, only when it never ran
----and ElvUI's own installer is done.
+---Queues the installer with a page per loaded addon. Without `again`, only when it never ran,
+---ElvUI's own installer is done, and there is an addon to skin.
 ---@param again boolean?
 function Install.Queue(again)
     if not again and (Install.Done() or not E.private.install_complete) then return end
@@ -92,6 +93,7 @@ function Install.Queue(again)
             titles[#titles + 1] = L[module.key .. "_TITLE"]
         end
     end
+    if not again and #pages == 1 then return end
     pages[#pages + 1] = finished
     titles[#titles + 1] = L.FINISHED
     PI:Queue({ Title = L.INSTALL_TITLE, Name = NAME, Pages = pages, StepTitles = titles })

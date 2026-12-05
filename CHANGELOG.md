@@ -36,6 +36,8 @@
   backdrop's when translucent, the text's when transparent.
 - RestedXP Professions: its window on ElvUI's backdrop as part of the HUD, its setup dialog in
   ElvUI's style; a switch and an installer page of its own.
+- An addon's switch is greyed out while that addon is not loaded, the RestedXP tab without
+  RestedXP Guides; the installer does not come at login with none of the addons loaded.
 - The options page in two tabs, General and RestedXP, with the options in fieldsets.
 - Navigator's waypoint header on ElvUI's backdrop instead of its panel art, following the style.
 - "Mark the current step" is a bar in the value colour along the current step only; the rows'

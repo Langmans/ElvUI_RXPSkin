@@ -34,9 +34,19 @@ local function set(info, value)
     ns.Update()
 end
 
+---RestedXP's options do something only with its skin on and RestedXP Guides loaded.
 ---@return boolean
 local function rxpOff()
-    return not ns.db().restedxp
+    return not ns.db().restedxp or not C_AddOns.IsAddOnLoaded(ns.RestedXP.ADDON)
+end
+
+---An addon's switch, greyed out while that addon is not loaded.
+---@param module ElvUIRXPSkinAddon
+---@return fun(): boolean
+local function notLoaded(module)
+    return function()
+        return not C_AddOns.IsAddOnLoaded(module.ADDON)
+    end
 end
 
 ---The shadow switch does something only with Eltruism or WindTools loaded. In the transparent
@@ -125,6 +135,9 @@ function ns.InsertOptions()
     rxp.args.window, rxp.args.active, rxp.args.list = sets.window, sets.active, sets.list
     for order, key in ipairs(ns.SWITCHES) do
         sets[SWITCH_PLACES[key]].args[key] = ACH:Toggle(L[key .. "_TITLE"], L[key .. "_DESC"], order)
+    end
+    for _, module in ipairs(ns.addons) do
+        sets.addons.args[module.key].disabled = notLoaded(module)
     end
     sets.look.args.shadow.disabled = noShadow
     sets.look.args.shadow.order = 30
