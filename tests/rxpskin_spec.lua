@@ -25,6 +25,23 @@ describe("the plugin", function()
         assert.equals("ElvUI_RXPSkin", client.registered)
     end)
 
+    it("loads only with one of the addons it skins, after ElvUI", function()
+        local client = NewClient()
+        assert.equals("1", TOC_METADATA.LoadOnDemand)
+        assert.equals("ElvUI", TOC_METADATA.RequiredDeps)
+        local loadWith = {}
+        for addon in TOC_METADATA.LoadWith:gmatch("[^,%s]+") do
+            loadWith[#loadWith + 1] = addon
+        end
+        local skinned = {}
+        for _, module in ipairs(client.ns.addons) do
+            skinned[#skinned + 1] = module.ADDON
+        end
+        table.sort(loadWith)
+        table.sort(skinned)
+        assert.same(skinned, loadWith)
+    end)
+
     it("takes every name others see from its folder", function()
         local client = NewClient({ name = "Tester" })
         assert.equals("Tester", client.plugin)
