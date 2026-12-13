@@ -97,6 +97,7 @@ local function apply(module)
         module:Update()
     else
         module.applied = true
+        ns.Log("start", module.ADDON)
         module:Load()
     end
 end
@@ -134,6 +135,7 @@ function ns.AddAddon(module)
     ns.addons[#ns.addons + 1] = module
     S:AddCallbackForAddon(module.ADDON, NAME .. "_" .. module.ADDON, function()
         module.present = true
+        if not ns.db()[module.key] then ns.Log("start", module.ADDON, "switched off") end
         apply(module)
     end)
 end

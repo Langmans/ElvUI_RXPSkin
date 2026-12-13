@@ -6,12 +6,13 @@
 ## RequiredDeps: ElvUI
 ## LoadOnDemand: 1
 ## LoadWith: RXPGuides, Loreward, RXP_Navigator, Waymark, RXPProfessions
-## OptionalDeps: RXPGuides, Loreward, RXP_Navigator, Waymark, RXPProfessions, ElvUI_EltreumUI, ElvUI_WindTools, WoWUnit
+## OptionalDeps: RXPGuides, Loreward, RXP_Navigator, Waymark, RXPProfessions, ElvUI_EltreumUI, ElvUI_WindTools, WoWUnit, _DebugLog
 ## X-License: MIT
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
 
 Locales\enUS.lua
 Core.lua
+Debug.lua
 Skin.lua
 Fonts.lua
 Names.lua

@@ -379,6 +379,7 @@ function Skin.Watch(names, fn)
         for i = #pending, 1, -1 do
             local frame = _G[pending[i]] ---@type table?
             if frame then
+                ns.Log("found", pending[i])
                 table.remove(pending, i)
                 fn(frame)
             end

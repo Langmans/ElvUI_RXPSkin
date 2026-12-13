@@ -143,6 +143,9 @@ value out of range; calling it counts as the installer having run. `ShowInstalle
 - ElvUI's Skins calls each addon's skin through `S:AddCallbackForAddon`, registered as the files
   load: Skins starts before any plugin's module.
 
+With _DebugLog installed, `Debug.lua` logs what the plugin finds and skins in a tab of its own under
+`/dl`.
+
 ## Development
 
 ```

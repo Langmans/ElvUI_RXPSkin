@@ -44,3 +44,4 @@
 - Navigator's waypoint header on ElvUI's backdrop instead of its panel art, following the style.
 - "Mark the current step" is a bar in the value colour along the current step only; the rows'
   dimming is RestedXP's own again, or the parts' alpha.
+- With _DebugLog installed, a tab under `/dl` with what the plugin finds and skins.

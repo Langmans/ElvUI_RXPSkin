@@ -350,6 +350,13 @@ WindTools = nil
 ---@type ElvUIPluginInstallFrame
 PluginInstallFrame = nil
 
+---_DebugLog's global (a window of log tabs); nil when it is not loaded.
+---@class DebugLogApi
+---@field DebugLog fun(tab: string, format: string, ...: string) adds a line to the tab, made on first use
+
+---@type DebugLogApi?
+DLAPI = nil
+
 ---The addon's namespace.
 ---@class ElvUIRXPSkinNamespace
 ---@field NAME string the folder name
@@ -370,3 +377,4 @@ PluginInstallFrame = nil
 ---@field Navigator ElvUIRXPSkinNavigator
 ---@field Waymark ElvUIRXPSkinWaymark
 ---@field Professions ElvUIRXPSkinProfessions
+---@field Log fun(category: string, text: string, problem: string?)
