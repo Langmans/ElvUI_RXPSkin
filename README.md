@@ -3,6 +3,10 @@
 An ElvUI plugin that gives **RestedXP Guides**, **Loreward**, **RestedXP Navigator** and Waymark's
 As Told panel ElvUI's look, for WoW: Forever.
 
+> [!NOTE]
+> **Inspiration:** I level with RestedXP and Loreward in an ElvUI interface, and wanted them to
+> look like the rest of it, shadows from Eltruism and WindTools included.
+
 - **RestedXP Guides**: the guide window, its steps, step list, scroll bar and the Active Targets
   frame in ElvUI's style, and an "ElvUI" theme in RestedXP's own theme list, in ElvUI's colours and
   font. RestedXP's art in ElvUI's look: no banners, your class icon in an ElvUI frame in place of
