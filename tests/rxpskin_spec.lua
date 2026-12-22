@@ -1470,18 +1470,20 @@ end)
 
 describe("the shadow variant", function()
     it("is the one whose addon is loaded with its shadow option on, Eltruism first", function()
+        -- Eltruism's at its length and in its colour; WindTools' made by its own CreateShadow.
+        local eltruism, windtools = { length = 4, colored = true }, { wind = true }
         local cases = {
             { {}, nil },
-            { { eltruism = true }, "eltruism" },
+            { { eltruism = true }, eltruism },
             { { eltruism = false }, nil },
-            { { windtools = true }, "windtools" },
+            { { windtools = true }, windtools },
             { { windtools = true, windtoolsShadow = false }, nil },
-            { { eltruism = false, windtools = true }, "windtools" },
-            { { eltruism = true, windtools = true }, "eltruism" },
+            { { eltruism = false, windtools = true }, windtools },
+            { { eltruism = true, windtools = true }, eltruism },
         }
         for _, case in ipairs(cases) do
             local client = NewClient(case[1])
-            assert.equals(case[2], client.ns.Skin.ShadowVariant())
+            assert.same(case[2], shadowOf(client.ns.RestedXP.shadowFrame))
         end
     end)
 

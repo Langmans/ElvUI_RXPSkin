@@ -1,5 +1,13 @@
 package-as: ElvUI_RXPSkin
 
+# Fetched at package time and never committed. tests/libs.lua reads this block and fetches the same
+# tag into Libs/ for the tests and the game folder.
+externals:
+  # The shadows a player has in Eltruism or WindTools.
+  Libs/LibElvLook-1.0:
+    url: https://github.com/Langmans/LibElvLook-1.0.git
+    tag: 1
+
 ignore:
   - annotations
   - coverage

@@ -275,55 +275,22 @@ function Skin.Widgets(frame)
     walk(windows[frame] == true, frame:GetChildren())
 end
 
--- The shadow variants: the ElvUI edit whose shadows the skinned windows get.
-Skin.shadows = { eltruism = "eltruism", windtools = "windtools" }
+-- Eltruism's or WindTools' shadow, whichever the player has on (LibElvLook-1.0).
+local look = LibStub("LibElvLook-1.0") ---@type LibElvLook
 
----Whether Eltruism or WindTools is loaded, whatever its own options say.
+---Whether Eltruism or WindTools is loaded, whatever its own options say: for greying out the
+---plugin's shadow switch.
 ---@return boolean
 function Skin.ShadowAddonLoaded()
-    return _G.ElvUI_EltreumUI ~= nil or _G.WindTools ~= nil
+    return look:HasShadowAddon()
 end
 
----The shadow variant in use: Eltruism's when it is loaded with its shadows on, else WindTools'
----when it is loaded with its skins and its shadows on, else none. Each only with its own option
----on, so the windows look like the rest of that edit's frames.
----@return string? variant one of Skin.shadows
-function Skin.ShadowVariant()
-    if _G.ElvUI_EltreumUI then
-        ---@type EltruismShadowSettings
-        local shadow = E.db.ElvUI_EltreumUI.skins.shadow
-        if shadow.enable then return Skin.shadows.eltruism end
-    end
-    if _G.WindTools then
-        ---@type WindToolsSkinSettings
-        local skins = E.private.WT.skins
-        if skins.enable and skins.shadow then return Skin.shadows.windtools end
-    end
-    return nil
-end
-
----Shows a window's shadow, made the first time as the variant in use makes one (Eltruism's at its
----length and in its colour, WindTools' through its own CreateShadow); hides it with the plugin's
----switch off, no variant, or on the HUD in the transparent style, which has no box to cast one.
----A shadow once made stays in its variant's look.
+---Shows a window's shadow while the player has Eltruism's or WindTools' on, made once in that
+---addon's look; none with the plugin's switch off, or on the HUD in the transparent style, which
+---has no box to cast one.
 ---@param frame table
 updateShadow = function(frame)
-    local variant = ns.db().shadow and not Skin.Transparent(shadowed[frame]) and Skin.ShadowVariant()
-    if not variant then
-        if frame.shadow then frame.shadow:Hide() end
-        return
-    end
-    if not frame.shadow then
-        if variant == Skin.shadows.eltruism then
-            local eltruism = _G.ElvUI_EltreumUI --[[@as EltruismAddon]]
-            frame:CreateShadow(E.db.ElvUI_EltreumUI.skins.shadow.length)
-            eltruism:ShadowColor(frame.shadow)
-        else
-            local windTools = _G.WindTools --[[@as WindToolsGlobal]]
-            windTools[1].Modules.Skins:CreateShadow(frame)
-        end
-    end
-    if frame.shadow then frame.shadow:Show() end
+    look:SetShadow(frame, ns.db().shadow and not Skin.Transparent(shadowed[frame]))
 end
 
 ---Gives a window a shadow, as the ElvUI edit in use puts one round the frames it skins, and keeps

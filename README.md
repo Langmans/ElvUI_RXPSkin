@@ -140,10 +140,10 @@ value out of range; calling it counts as the installer having run. `ShowInstalle
   use; a ticker looks for them twice a second and stops once all are found. Widgets are recognised
   by what their Blizzard template leaves on them (`Left`/`Middle`/`Right`, `Text`, the close
   button's atlas) and each is skinned once, also those added later (on the window's `OnShow`).
-- **Shadows**: `Skin.ShadowVariant()` says which edit's shadow is in use: Eltruism's
-  (`E.db.ElvUI_EltreumUI.skins.shadow.enable`) first, else WindTools' (`E.private.WT.skins.enable`
-  and `.shadow`). The windows that take one are remembered, so the plugin's switch shows, hides or
-  first makes their shadows without a reload.
+- **Shadows**: [LibElvLook-1.0](https://github.com/Langmans/LibElvLook-1.0) finds out whose shadow
+  the player has on, Eltruism's first, else WindTools', and makes it in that addon's look. Which
+  windows take one, and none for the HUD in the transparent style, is the plugin's: the windows are
+  remembered, so the plugin's switch shows, hides or first makes their shadows without a reload.
 - ElvUI's Skins calls each addon's skin through `S:AddCallbackForAddon`, registered as the files
   load: Skins starts before any plugin's module.
 
@@ -156,7 +156,12 @@ With _DebugLog installed, `Debug.lua` logs what the plugin finds and skins in a 
 .lua\bin\lua.exe tests\check.lua          lint, tests, coverage
 .lua\bin\lua.exe tests\check.lua test     tests only (--filter=x for a part)
 .lua\bin\lua.exe tests\check.lua format   StyLua
+.lua\bin\lua.exe tests\check.lua libs     fetch Libs\ from the .pkgmeta externals
 ```
+
+`Libs\` is not in git: the packager fetches the `.pkgmeta` externals for a release, and
+`tests\libs.lua` fetches the same tags before the tests and the lint. A game folder that is a
+worktree of this repository needs `tests\check.lua libs` run in it too.
 
 `tests\setup-lua.ps1` builds `.lua\` (needs the Visual Studio C++ tools). The busted specs run on a
 simulated client (`tests\wow.lua`); `InGame\Tests.lua` checks that client's assumptions in the real

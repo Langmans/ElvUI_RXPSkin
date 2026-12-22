@@ -489,9 +489,17 @@ function NewClient(opts)
             end,
         },
     }
-    function LibStub(libName)
-        return assert(libs[libName], "no library " .. libName)
-    end
+    ---LibStub: a library by name, and NewLibrary for one the .toc loads (LibElvLook-1.0).
+    LibStub = setmetatable({
+        NewLibrary = function(_, libName)
+            libs[libName] = libs[libName] or {}
+            return libs[libName]
+        end,
+    }, {
+        __call = function(_, libName)
+            return assert(libs[libName], "no library " .. libName)
+        end,
+    })
 
     -- ElvUI: the engine, its profile defaults (P), private defaults (V) and media.
     local E = { mult = 0.71, frames = {}, texts = {}, Libs = { ACH = ACH, LSM = LSM } }

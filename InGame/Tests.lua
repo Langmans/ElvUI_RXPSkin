@@ -1,8 +1,8 @@
 --@debug@
 -- Tests that run in the game, through WoWUnit (an addon of its own: install it to run them). They
 -- check what the busted specs' test client only assumes: ElvUI's media, Skins and installer, the
--- marks Blizzard's templates leave on widgets, and the shape of RestedXP Guides, Navigator,
--- Eltruism and WindTools where they are loaded. The packager drops what is between the debug
+-- marks Blizzard's templates leave on widgets, the shape of RestedXP Guides, Navigator and the
+-- others where they are loaded, and LibElvLook-1.0 being there. The packager drops what is between the debug
 -- markers. tests/ingame_spec.lua runs the same tests on the test client.
 
 local NAME, ns = ... ---@type string, ElvUIRXPSkinNamespace
@@ -276,18 +276,10 @@ function Tests:WaymarksPanelHasItsGlassOnItselfAndItsWordsAbove()
     IsTrue(words:GetFrameLevel() > panel:GetFrameLevel())
 end
 
-function Tests:EltruismAndWindToolsHaveTheirShadowSettings()
-    local eltruism = _G.ElvUI_EltreumUI
-    if eltruism then
-        IsTrue(isFunction(eltruism.ShadowColor))
-        local shadow = E.db.ElvUI_EltreumUI.skins.shadow ---@type EltruismShadowSettings
-        IsTrue(type(shadow.enable) == "boolean" and type(shadow.length) == "number")
-    end
-    local windTools = _G.WindTools
-    if windTools then
-        IsTrue(isFunction(windTools[1].Modules.Skins.CreateShadow))
-        local skins = E.private.WT.skins ---@type WindToolsSkinSettings
-        IsTrue(type(skins.enable) == "boolean" and type(skins.shadow) == "boolean")
-    end
+function Tests:LibElvLookIsLoaded()
+    -- The shadows of Eltruism and WindTools come from it; its own tests check what it reads.
+    local look = LibStub("LibElvLook-1.0", true) --[[@as LibElvLook?]]
+    Exists(look)
+    IsTrue(isFunction(look and look.SetShadow) and isFunction(look and look.HasShadowAddon))
 end
 --@end-debug@

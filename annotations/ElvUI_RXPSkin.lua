@@ -264,29 +264,10 @@ RXPNavigator = nil
 ---@field Queue fun(self: ElvUIPluginInstaller, install: {Title: string, Name: string, Pages: function[], StepTitles: string[]})
 ---@field CloseInstall fun(self: ElvUIPluginInstaller)
 
----Eltruism's addon object: ShadowColor colours a shadow CreateShadow made.
----@class EltruismAddon
----@field ShadowColor fun(self: EltruismAddon, shadow: Frame?)
-
----@type EltruismAddon?
-ElvUI_EltreumUI = nil
-
----Eltruism's shadow settings in ElvUI's profile (E.db.ElvUI_EltreumUI.skins.shadow).
----@class EltruismShadowSettings
----@field enable boolean
----@field length number
-
----WindTools' skin settings in ElvUI's private settings (E.private.WT.skins).
----@class WindToolsSkinSettings
----@field enable boolean
----@field shadow boolean
-
----WindTools' global: its namespace, [1] the addon with its modules.
----@class WindToolsGlobal
----@field [1] {Modules: {Skins: {CreateShadow: fun(self: table, frame: table)}}}
-
----@type WindToolsGlobal?
-WindTools = nil
+---LibElvLook-1.0 (Libs/, from the .pkgmeta externals), the parts the plugin calls.
+---@class LibElvLook
+---@field SetShadow fun(self: LibElvLook, frame: table, wanted: boolean?): boolean shows Eltruism's or WindTools' shadow, made once, or hides it
+---@field HasShadowAddon fun(self: LibElvLook): boolean Eltruism or WindTools is loaded, whatever its options say
 
 ---Install.lua.
 ---@class ElvUIRXPSkinInstall
@@ -330,8 +311,6 @@ WindTools = nil
 ---@field Refresh fun()
 ---@field Widgets fun(frame: table)
 ---@field Shadow fun(frame: table, hud: (boolean|string)?)
----@field shadows {eltruism: string, windtools: string} the shadow variants
----@field ShadowVariant fun(): string?
 ---@field ShadowAddonLoaded fun(): boolean
 ---@field Window fun(frame: table, template: string?, hud: boolean?)
 ---@field Watch fun(names: string[], fn: fun(frame: table))

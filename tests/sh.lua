@@ -119,4 +119,23 @@ function M.list(path)
     return names
 end
 
+---Copies a file, or a directory with everything under it.
+---@param from string
+---@param to string
+---@param skip (fun(relative: string): boolean)? leaves out a path (relative to `from`) it says yes to
+---@param relative string? used by the recursion
+function M.copyTree(from, to, skip, relative)
+    if lfs.attributes(from, "mode") == "directory" then
+        M.mkdir(to)
+        for name in lfs.dir(from) do
+            local path = relative and relative .. "/" .. name or name
+            if name ~= "." and name ~= ".." and not (skip and skip(path)) then
+                M.copyTree(from .. "/" .. name, to .. "/" .. name, skip, path)
+            end
+        end
+    else
+        M.write(to, M.read(from))
+    end
+end
+
 return M

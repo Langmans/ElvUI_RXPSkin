@@ -21,6 +21,9 @@
 ## X-License: MIT
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
 
+# LibStub comes with ElvUI, which loads first.
+Libs\LibElvLook-1.0\lib.xml
+
 Locales\enUS.lua
 Core.lua
 Debug.lua
