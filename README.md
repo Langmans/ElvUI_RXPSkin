@@ -41,6 +41,10 @@ The first time, ElvUI's plugin installer asks per loaded addon whether to skin i
 RestedXP should use the ElvUI theme. Everything can be changed later under `/ec` > **RXP Skin**,
 where the installer can also be run again. Switching a skin off takes effect after a reload.
 
+## Options
+
+![The options of RXP Skin: Run the installer; RestedXP Guides; Loreward; RestedXP Navigator; Waymark; RestedXP Professions; Style; Translucent backdrop; Shadows; Fonts; Use ElvUI's font; Font; and more](docs/options.svg)
+
 ## For other plugins
 
 An ElvUI edit's own installer can set this plugin up and skip its installer, through the global

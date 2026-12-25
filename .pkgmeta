@@ -9,6 +9,8 @@ externals:
     tag: 1
 
 ignore:
+  - tools
+  - docs
   - annotations
   - coverage
   - tests
